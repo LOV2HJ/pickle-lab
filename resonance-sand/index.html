@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0705">
+<meta name="description" content="Resonance Sand — 소리로 그리는 크라드니(Chladni) 공명 모래판. 정사각·원형 판의 고유 진동 모드 위로 16,000개의 발광 모래가 마디선을 그립니다.">
+<title>Resonance Sand — 소리 공명 모래판</title>
+<style>
+/* ===========================================================================
+   RESONANCE SAND — styles
+   =========================================================================== */
+:root{
+  --bg:#0a0705;
+  --ink:#f6f1e7;
+  --muted:rgba(246,241,231,.56);
+  --faint:rgba(246,241,231,.32);
+  --line:rgba(255,255,255,.10);
+  --panel:rgba(17,15,19,.52);
+  --accent:#ffc978;
+  --accent-dim:rgba(255,201,120,.16);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  touch-action:none;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  word-break:keep-all;
+}
+#stage{position:fixed;inset:0;overflow:hidden}
+#plate{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 66%,rgba(0,0,0,.55) 100%),
+    radial-gradient(118% 86% at 50% 42%,rgba(0,0,0,0) 36%,rgba(0,0,0,.62) 100%);
+}
+
+/* ---------------------------------------------------------------- HUD --- */
+.hud{position:absolute;inset:0;pointer-events:none;transition:opacity .5s ease}
+
+.topbar{
+  position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;
+  justify-content:space-between;padding:24px 28px;pointer-events:auto;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{
+  position:relative;width:26px;height:26px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.26);flex:0 0 auto;
+}
+.mark::before{
+  content:"";position:absolute;inset:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 16px var(--accent),0 0 3px rgba(255,255,255,.9);
+  transition:background .5s,box-shadow .5s;
+}
+.mark::after{
+  content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.10);
+}
+.brand-txt h1{
+  margin:0 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.36em;
+  color:#fff;opacity:.94;
+}
+.brand-txt p{margin:0;font-size:10.5px;letter-spacing:.17em;color:var(--muted)}
+.top-actions{display:flex;gap:6px;pointer-events:auto}
+
+/* ------------------------------------------------------------- readout --- */
+.readout{
+  position:absolute;left:28px;top:96px;width:252px;padding:18px 18px 16px;
+  border-radius:16px;border:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.022);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.ro-kicker{font-size:9.5px;letter-spacing:.22em;color:var(--faint);white-space:nowrap}
+.ro-mode{
+  font-size:34px;font-weight:300;letter-spacing:.01em;line-height:1.12;
+  margin:9px 0 8px;color:#fff;font-variant-numeric:tabular-nums;
+}
+.ro-meta{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sep{width:3px;height:3px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+.ro-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{
+  font-size:9.5px;letter-spacing:.06em;padding:4px 8px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap;
+}
+.tag.is-hot{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.06)}
+.tag.mono{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.ro-fps{margin-top:13px;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.2)}
+
+/* ------------------------------------------------------- formula card --- */
+.formula-card{
+  position:absolute;right:28px;top:96px;width:306px;padding:18px;
+  border-radius:16px;border:1px solid var(--line);background:var(--panel);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(-6px);pointer-events:none;
+  transition:opacity .32s ease,transform .32s ease;
+}
+.formula-card.is-on{opacity:1;transform:none;pointer-events:auto}
+.fx-title{font-size:9px;letter-spacing:.22em;color:var(--faint);margin-bottom:13px}
+.fx-eq{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK KR",monospace;
+  font-size:12px;line-height:1.8;color:rgba(255,255,255,.92);
+}
+.fx-eq b{color:var(--accent);font-weight:600}
+.fx-indent{padding-left:2.2ch}
+.fx-nums{
+  display:flex;flex-wrap:wrap;gap:5px 15px;margin:14px 0 11px;
+  font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.fx-nums b{color:#fff;font-weight:500}
+.fx-note{
+  font-size:10.5px;line-height:1.65;color:rgba(255,255,255,.42);
+  border-top:1px solid var(--line);padding-top:11px;
+}
+
+/* ---------------------------------------------------------------- dock --- */
+.dock{
+  position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+  width:min(1080px,calc(100vw - 44px));padding:13px 18px 12px;
+  border-radius:20px;border:1px solid var(--line);background:var(--panel);
+  -webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);
+  box-shadow:0 26px 70px rgba(0,0,0,.55);pointer-events:auto;
+}
+.dock-row{display:flex;align-items:center;gap:13px}
+.dock-row + .dock-row{margin-top:13px}
+.actions{margin-left:auto;display:flex;gap:7px}
+
+.seg{
+  display:inline-flex;padding:3px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.028);flex:0 0 auto;
+}
+.seg-btn{
+  border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font:inherit;font-size:12px;letter-spacing:.04em;padding:7px 14px;border-radius:999px;
+  transition:background .2s,color .2s;
+}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn.is-on{background:rgba(255,255,255,.10);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+
+.palettes{display:flex;align-items:center;gap:11px;padding-left:4px;flex:0 0 auto}
+.swatch{
+  width:19px;height:19px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:transform .18s ease,outline-color .18s ease;
+  outline:1px solid transparent;outline-offset:3px;
+}
+.swatch:hover{transform:scale(1.08)}
+.swatch.is-on{outline-color:rgba(255,255,255,.85)}
+
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:35px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);
+  color:var(--ink);font:inherit;font-size:12px;letter-spacing:.02em;
+  transition:background .2s,border-color .2s,color .2s;white-space:nowrap;
+}
+.btn:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.22)}
+.btn:active{transform:translateY(.5px)}
+.btn.is-on{background:var(--accent-dim);border-color:var(--accent);color:#fff}
+.btn.ghost{height:31px;font-size:11.5px;background:transparent;padding:0 12px}
+.btn svg{width:14px;height:14px;flex:0 0 auto}
+.btn .meter{
+  position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;
+  background:rgba(255,255,255,.12);overflow:hidden;opacity:0;transition:opacity .3s;
+}
+.btn.is-on .meter{opacity:1}
+.btn .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+
+/* ------------------------------------------------------------- sliders --- */
+.sliders{display:grid;grid-template-columns:1.12fr 1fr;gap:24px;align-items:start}
+.slider{display:block;min-width:0}
+.sl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:3px}
+.sl-top span{font-size:9.5px;letter-spacing:.2em;color:var(--faint)}
+.sl-top b{
+  font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(255,255,255,.82);
+  font-variant-numeric:tabular-nums;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;
+  margin:0;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:2px;border-radius:2px;
+  background:linear-gradient(to right,
+    var(--accent) 0%,var(--accent) var(--fill,50%),
+    rgba(255,255,255,.13) var(--fill,50%),rgba(255,255,255,.13) 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:11px;height:11px;margin-top:-4.5px;border-radius:50%;
+  background:#fff;border:0;
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 12px var(--accent);
+}
+input[type=range]::-moz-range-track{
+  height:2px;border-radius:2px;background:rgba(255,255,255,.13);
+}
+input[type=range]::-moz-range-progress{height:2px;border-radius:2px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{
+  width:11px;height:11px;border:0;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 12px var(--accent);
+}
+.ticks{position:relative;height:7px;margin-top:1px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:1px;height:3px;background:rgba(255,255,255,.16);transition:background .2s,height .2s}
+.ticks i.deg{height:5px;background:rgba(255,255,255,.34)}
+.ticks i.on{height:7px;background:#fff;box-shadow:0 0 8px var(--accent)}
+
+/* --------------------------------------------------------------- misc --- */
+.hint{
+  position:absolute;left:50%;top:76px;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.05em;color:rgba(255,255,255,.42);
+  opacity:0;transition:opacity .9s ease;pointer-events:none;white-space:nowrap;
+}
+.hint.is-on{opacity:1}
+.toast{
+  position:absolute;left:50%;bottom:176px;transform:translate(-50%,8px);
+  max-width:min(580px,calc(100vw - 44px));padding:11px 17px;border-radius:13px;
+  background:rgba(22,20,24,.9);border:1px solid var(--line);
+  font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.86);text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.clean-exit{
+  position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);
+  font:inherit;font-size:9.5px;letter-spacing:.1em;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .4s ease;
+}
+body.clean .clean-exit{opacity:.55;pointer-events:auto}
+body.clean .clean-exit:hover{opacity:1}
+
+body.clean .topbar,
+body.clean .readout,
+body.clean .dock,
+body.clean .formula-card,
+body.clean .hint,
+body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
+
+/* ------------------------------------------------------------- mobile --- */
+@media (max-width:820px){
+  .topbar{padding:16px 16px}
+  .brand{gap:10px}
+  .mark{width:22px;height:22px}
+  .mark::before{inset:5px}
+  .brand-txt h1{font-size:10.5px;letter-spacing:.3em;margin-bottom:3px}
+  .brand-txt p{font-size:9px;letter-spacing:.13em}
+  .top-actions{gap:5px}
+  .btn.ghost{height:29px;font-size:11px;padding:0 10px}
+
+  .readout{
+    left:16px;right:16px;top:64px;width:auto;padding:12px 14px 11px;
+    border-radius:14px;display:grid;
+    grid-template-columns:1fr auto;column-gap:12px;align-items:center;
+  }
+  .ro-kicker{grid-column:1 / -1;font-size:8.5px;letter-spacing:.18em;margin-bottom:2px}
+  .ro-mode{font-size:22px;margin:2px 0 4px;grid-column:1}
+  .ro-meta{font-size:10.5px;gap:7px;grid-column:1}
+  .ro-tags{margin-top:0;grid-column:2;grid-row:2 / span 2;justify-content:flex-end;max-width:40vw}
+  .ro-tags .tag{font-size:8.5px;padding:3px 7px}
+  .ro-fps{display:none}
+
+  .formula-card{
+    left:14px;right:14px;top:auto;bottom:50%;transform:translateY(50%) scale(.98);
+    width:auto;padding:16px;z-index:5;max-height:60vh;overflow:auto;
+  }
+  .formula-card.is-on{transform:translateY(50%)}
+
+  .dock{
+    width:calc(100vw - 24px);bottom:12px;padding:11px 13px 10px;border-radius:18px;
+  }
+  .dock-row{gap:8px;flex-wrap:wrap}
+  .dock-row + .dock-row{margin-top:10px}
+  .seg{padding:2px}
+  .seg-btn{font-size:11.5px;padding:6px 12px}
+  .palettes{gap:9px;padding-left:2px}
+  .swatch{width:17px;height:17px}
+  .actions{margin-left:auto;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{height:32px;font-size:11.5px;padding:0 11px;gap:5px}
+  .btn svg{width:13px;height:13px}
+  .sliders{grid-template-columns:1fr;gap:9px}
+  .hint{top:158px;font-size:10px;white-space:normal;text-align:center;width:86vw;line-height:1.6}
+  .toast{bottom:196px;font-size:11px;padding:10px 14px}
+}
+
+@media (max-width:390px){
+  .brand-txt h1{letter-spacing:.24em}
+  .btn{padding:0 9px;font-size:11px}
+  .seg-btn{padding:6px 10px}
+}
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="plate" aria-label="공명 모래판"></canvas>
+  <div class="vignette"></div>
+
+  <div class="hud" id="hud">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div class="brand-txt">
+          <h1>RESONANCE SAND</h1>
+          <p>소리 공명 모래판 · CHLADNI</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnFormula" class="btn ghost" aria-pressed="false">수식</button>
+        <button id="btnSound" class="btn ghost is-on" aria-pressed="true">소리</button>
+        <button id="btnClean" class="btn ghost">감상</button>
+      </div>
+    </header>
+
+    <aside class="readout" id="readout" aria-live="polite">
+      <div class="ro-kicker" id="roKicker">정사각 판 · SQUARE PLATE</div>
+      <div class="ro-mode" id="roMode">(3, 5)</div>
+      <div class="ro-meta">
+        <span id="roFreq">583 Hz</span><span class="sep"></span><span id="roOmega">ω 5.831</span>
+      </div>
+      <div class="ro-tags">
+        <span class="tag" id="roDeg">단일 모드</span>
+        <span class="tag mono" id="roIdx">1 / 36</span>
+      </div>
+    </aside>
+
+    <section class="formula-card" id="formulaCard" aria-label="공명 수식">
+      <div id="fxBody"></div>
+    </section>
+
+    <footer class="dock" id="dock">
+      <div class="dock-row">
+        <div class="seg" role="group" aria-label="판 종류">
+          <button class="seg-btn is-on" data-plate="square">정사각</button>
+          <button class="seg-btn" data-plate="circle">원형</button>
+        </div>
+
+        <div class="palettes" id="palettes" role="group" aria-label="팔레트"></div>
+
+        <div class="actions">
+          <button class="btn" id="btnSweep" aria-pressed="false">
+            <svg class="ic-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.4 2.8 12.8 8l-8.4 5.2z"/></svg>
+            자동 스윕
+          </button>
+          <button class="btn" id="btnMic" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a2.1 2.1 0 0 1 2.1 2.1v3.5a2.1 2.1 0 0 1-4.2 0V4.3A2.1 2.1 0 0 1 8 2.2Z"/><path d="M4.1 7.6a3.9 3.9 0 0 0 7.8 0M8 11.5v2.3"/></svg>
+            마이크
+            <span class="meter" aria-hidden="true"><i id="micFill"></i></span>
+          </button>
+          <button class="btn" id="btnSeed">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="5" r="1.1"/><circle cx="10.7" cy="4.2" r=".9"/><circle cx="8" cy="8.6" r="1.2"/><circle cx="4.2" cy="10.6" r=".8"/><circle cx="11.6" cy="9.8" r="1"/><circle cx="7.4" cy="12.6" r=".7"/></svg>
+            모래
+          </button>
+          <button class="btn" id="btnSave">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6v7.2M4.9 6.9 8 10l3.1-3.1M2.8 12.9h10.4"/></svg>
+            저장
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-row sliders">
+        <label class="slider">
+          <div class="sl-top"><span>주파수 · 공명 모드</span><b id="freqVal">(3, 5)</b></div>
+          <input id="freqSlider" type="range" min="0" max="1000" step="1" value="0" aria-label="주파수 · 공명 모드">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </label>
+        <label class="slider">
+          <div class="sl-top"><span>진동 세기 · AMPLITUDE</span><b id="ampVal">55%</b></div>
+          <input id="ampSlider" type="range" min="0" max="100" step="1" value="55" aria-label="진동 세기">
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <div class="hint" id="hint">판을 드래그하면 주파수가 흐릅니다 · 세로로 끌면 진동 세기 · 탭하면 모래가 뿌려집니다</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="clean-exit" id="btnCleanExit" aria-label="조작 패널 표시">패널</button>
+</div>
+<script>
+/* ===========================================================================
+   RESONANCE SAND — 소리 공명 모래판 (Chladni sand plate)
+   Single-file, offline, dependency-free.
+   ---------------------------------------------------------------------------
+   1  math helpers & trig LUT
+   2  Bessel functions & circular-plate mode table
+   3  mode lists (square / circle)
+   4  particle state & physics solver
+   5  palettes & canvas renderer
+   6  audio synthesizer
+   7  microphone resonance tracking
+   8  UI wiring (readout, sliders, dock, formula card)
+   9  pointer interaction
+   10 boot / animation loop / debug API
+   =========================================================================== */
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     0. tiny helpers
+     ====================================================================== */
+  var PI = Math.PI;
+  var SQRT2 = Math.SQRT2;
+  var N = 16000;                       // sand grains
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+  /* ======================================================================
+     1. trig lookup tables — the square field only needs angles up to 9π
+     ====================================================================== */
+  var LUT_N = 16384;
+  var LUT_MAX = 9 * PI;
+  var LUT_K = LUT_N / LUT_MAX;
+  var TC = new Float32Array(LUT_N + 2);
+  var TS = new Float32Array(LUT_N + 2);
+  (function () {
+    for (var i = 0; i <= LUT_N + 1; i++) {
+      var a = i / LUT_K;
+      TC[i] = Math.cos(a);
+      TS[i] = Math.sin(a);
+    }
+  })();
+
+  function cosL(a) {
+    if (a < 0) a = -a;
+    var t = a * LUT_K;
+    if (t >= LUT_N) t = LUT_N - 0.0001;
+    var i = t | 0, fr = t - i;
+    return TC[i] + (TC[i + 1] - TC[i]) * fr;
+  }
+  function sinL(a) {
+    var s = 1;
+    if (a < 0) { a = -a; s = -1; }
+    var t = a * LUT_K;
+    if (t >= LUT_N) t = LUT_N - 0.0001;
+    var i = t | 0, fr = t - i;
+    return s * (TS[i] + (TS[i + 1] - TS[i]) * fr);
+  }
+
+  /* ======================================================================
+     2. Bessel function of the first kind, integer order
+     ====================================================================== */
+  function besselJ(m, x) {
+    if (x === 0) return m === 0 ? 1 : 0;
+    var h = x * 0.5, h2 = h * h;
+    var fact = 1;
+    for (var i = 2; i <= m; i++) fact *= i;
+    var term = Math.pow(h, m) / fact;
+    var sum = term;
+    for (var k = 1; k < 160; k++) {
+      term *= -h2 / (k * (k + m));
+      sum += term;
+      if (Math.abs(term) < 1e-15 * Math.abs(sum)) break;
+    }
+    return sum;
+  }
+  /* J'_m(x) = (J_{m-1}(x) - J_{m+1}(x)) / 2 ,  J_{-1} = -J_1 */
+  function besselJp(m, x) {
+    var a = m === 0 ? -besselJ(1, x) : besselJ(m - 1, x);
+    var b = besselJ(m + 1, x);
+    return 0.5 * (a - b);
+  }
+
+  /* zeros of J_m — the resonance condition for a circular membrane        */
+  var ZEROS = [
+    [2.4048256, 5.5200781, 8.6537279, 11.7915344],
+    [3.8317060, 7.0155867, 10.1734681, 13.3236919],
+    [5.1356223, 8.4172441, 11.6198412, 14.7959518],
+    [6.3801619, 9.7610231, 13.0152007, 16.2234662],
+    [7.5883424, 11.0647095, 14.3725367, 17.6159661],
+    [8.7714838, 12.3386042, 15.7001741, 18.9801339],
+    [9.9361095, 13.5892902, 17.0038197, 20.3207892]
+  ];
+
+  /* ======================================================================
+     3. mode tables
+     ====================================================================== */
+  var SQR = [];
+  (function () {
+    var n, m;
+    for (n = 1; n <= 9; n++) {
+      for (m = n + 1; m <= 9; m++) {
+        SQR.push({ n: n, m: m, w2: n * n + m * m, w: Math.sqrt(n * n + m * m) });
+      }
+    }
+    SQR.sort(function (a, b) {
+      return (a.w2 - b.w2) || (a.n - b.n) || (a.m - b.m);
+    });
+    /* degeneracy: same ω² ⇒ same frequency */
+    for (var i = 0; i < SQR.length; i++) {
+      var same = 1;
+      for (var j = 0; j < SQR.length; j++) if (j !== i && SQR[j].w2 === SQR[i].w2) same++;
+      SQR[i].deg = same;
+    }
+  })();
+
+  var CLI = 512;                    // samples per circular-plate LUT
+  var CIR = [];
+  (function () {
+    var mm, s;
+    for (mm = 0; mm <= 6; mm++) {
+      for (s = 0; s < 4; s++) {
+        var a = ZEROS[mm][s];
+        var mode = { m: mm, s: s + 1, a: a, lut: null, lutd: null, gscale: 1 };
+        buildCircleLut(mode);
+        CIR.push(mode);
+      }
+    }
+    CIR.sort(function (p, q) { return p.a - q.a; });
+    for (var i = 0; i < CIR.length; i++) CIR[i].idx = i;
+  })();
+
+  function buildCircleLut(mode) {
+    var mm = mode.m, a = mode.a;
+    var jm = new Float32Array(CLI + 1);
+    var jd = new Float32Array(CLI + 1);
+    var maxAbs = 1e-9, i, r, v;
+    for (i = 0; i <= CLI; i++) {
+      r = i / CLI;
+      v = besselJ(mm, a * r);
+      jm[i] = v;
+      if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+    }
+    for (i = 0; i <= CLI; i++) jm[i] /= maxAbs;
+    for (i = 0; i <= CLI; i++) {
+      r = i / CLI;
+      jd[i] = a * besselJp(mm, a * r) / maxAbs;    // ∂/∂r of the normalised field
+    }
+    /* normalise the gradient so every mode drives the sand with similar force */
+    var gmax = 1e-6;
+    for (i = 0; i <= CLI; i += 2) {
+      r = Math.max(i / CLI, 1e-3);
+      for (var t = 0; t < 16; t++) {
+        var th = t / 16 * PI * 2;
+        var cm = Math.cos(mm * th), sm = Math.sin(mm * th);
+        var dr = jd[i] * cm;
+        var dth = -mm * jm[i] * sm / r;
+        var g = Math.sqrt(dr * dr + dth * dth);
+        if (g > gmax) gmax = g;
+      }
+    }
+    mode.lut = jm;
+    mode.lutd = jd;
+    mode.gscale = 1 / gmax;
+  }
+
+  /* audible mapping: every mode gets a pitch inside a warm 96 – 820 Hz band */
+  function modeHz(mode, plate) {
+    if (plate === 'circle') return 96 * mode.a / 2.4048256;
+    return 96 * mode.w / SQRT2;
+  }
+
+  /* ======================================================================
+     4. state, particles, physics
+     ====================================================================== */
+  var S = {
+    agitate: 0,
+    plate: 'square',
+    idx: 0,
+    amp: 0.55,
+    palette: 0,
+    sound: true,
+    mic: false,
+    clean: false,
+    sweep: false,
+    sweepDir: 1,
+    sweepAcc: 0,
+    micLevel: 0
+  };
+
+  var V = {                       // visual tuning (runtime adjustable)
+    sizeMin: 1.95, sizeGain: 0.65, alphaGain: 0.62, bloom: 0.72, fade: 0.14,
+    halo: 4.2, haloAlpha: 0.06, tones: 3, bloom2: 0
+  };
+
+  var P = {                       // physics tuning
+    att: 120,                     // node attraction (accel per unit F·∇F)
+    damp: 6.4,                    // velocity damping, 1/s
+    jit: 3.4,                     // thermal agitation scale
+    floor: 0.06,                  // agitation that survives on the node line
+    press: 0.0,                  // sand density pressure (spreads piles along the line)
+    pressMin: 4,                  // pile height above which pressure acts
+    pressJit: 0,                // extra mixing inside tall piles
+    flat: 0,                      // extra shaking where the field is flat
+    stick: 45,                    // extra damping right on a node line (sand friction)
+    norm: 1,                      // normalise the pull by |∇F|² so every node line captures sand equally
+    maxv: 7.0,
+    ripple: 0.55
+  };
+
+  var PX = new Float32Array(N), PY = new Float32Array(N);
+  var VX = new Float32Array(N), VY = new Float32Array(N);
+  var TONE = new Uint8Array(N);
+  var FX = new Float32Array(N);
+  var SPEED = new Float32Array(N);
+
+  function seedParticles() {
+    /* stratified (jittered-grid) seeding: an even starting layer keeps the
+       settled nodal lines evenly covered instead of beading */
+    var side = Math.ceil(Math.sqrt(N));
+    for (var i = 0; i < N; i++) {
+      var x, y;
+      var gx = (i % side + Math.random()) / side * 2 - 1;
+      var gy = ((i / side) | 0) / side * 2 - 1 + Math.random() / side;
+      if (S.plate === 'circle') {
+        var rr = Math.sqrt(gx * gx + gy * gy);
+        if (rr > 0.98) {
+          var sc = 0.98 / rr;
+          gx *= sc; gy *= sc;
+        }
+        x = gx; y = gy;
+      } else {
+        x = gx * 0.98; y = gy * 0.98;
+      }
+      PX[i] = x; PY[i] = y;
+      VX[i] = (Math.random() - 0.5) * 0.4;
+      VY[i] = (Math.random() - 0.5) * 0.4;
+      TONE[i] = (Math.random() * 3) | 0;
+      FX[i] = 0; SPEED[i] = 0;
+    }
+  }
+
+  function currentMode() {
+    return S.plate === 'square' ? SQR[S.idx] : CIR[S.idx];
+  }
+
+  /* ---------------------------- square plate ---------------------------- */
+  function stepSquare(dt) {
+    var mode = SQR[S.idx];
+    var n = mode.n, m = mode.m;
+    var np = n * PI, mp = m * PI;
+    var gn = 1 / (PI * (n + m) * SQRT2);        // |∇f| ≤ 1
+    var drive = 0.12 + 0.88 * S.amp;
+    var jit = P.jit * (0.25 + 0.75 * drive) * drive;
+    var df = Math.exp(-P.damp * dt);
+    var att = P.att;
+    var jdt = jit * dt;
+    var ag = 1 + 5 * (S.agitate / 0.65);
+    var ag = 1 + 5 * (S.agitate / 0.65);
+
+    for (var i = 0; i < N; i++) {
+      var x = PX[i], y = PY[i];
+      var cnx = cosL(np * x), cmx = cosL(mp * x);
+      var cny = cosL(np * y), cmy = cosL(mp * y);
+      var f = (cnx * cmy - cmx * cny) * 0.5;
+
+      var snx = sinL(np * x), smx = sinL(mp * x);
+      var sny = sinL(np * y), smy = sinL(mp * y);
+      var gx = (mp * smx * cny - np * snx * cmy) * gn;
+      var gy = (np * cmx * sny - mp * cnx * smy) * gn;
+
+      var af = Math.abs(f);
+      var gm = Math.sqrt(gx * gx + gy * gy);
+      var shake = 1 + P.flat * Math.max(0, 0.16 - gm) / 0.16;
+      var pull = (gx * gx + gy * gy);
+      pull = P.norm ? f / (pull + 0.0025) : f;
+      if (pull > 4) pull = 4; else if (pull < -4) pull = -4;
+      var vx = VX[i] * df - att * pull * gx * dt;
+      var vy = VY[i] * df - att * pull * gy * dt;
+      if (af < 0.03) { var st = Math.exp(-P.stick * dt); vx *= st; vy *= st; }
+
+      var kick = jdt * (P.floor + af * 1.5) * shake * ag;
+      vx += (Math.random() - 0.5) * kick;
+      vy += (Math.random() - 0.5) * kick;
+
+      var sp2 = vx * vx + vy * vy;
+      if (sp2 > P.maxv * P.maxv) {
+        var sc = P.maxv / Math.sqrt(sp2);
+        vx *= sc; vy *= sc; sp2 = P.maxv * P.maxv;
+      }
+
+      x += vx * dt; y += vy * dt;
+      if (x < -1) { x = -1; vx = -vx * 0.2; }
+      else if (x > 1) { x = 1; vx = -vx * 0.2; }
+      if (y < -1) { y = -1; vy = -vy * 0.2; }
+      else if (y > 1) { y = 1; vy = -vy * 0.2; }
+
+      PX[i] = x; PY[i] = y; VX[i] = vx; VY[i] = vy;
+      FX[i] = f; SPEED[i] = Math.sqrt(sp2);
+    }
+  }
+
+  /* ---------------------------- circular plate -------------------------- */
+  function stepCircle(dt) {
+    var mode = CIR[S.idx];
+    var mm = mode.m, lut = mode.lut, lutd = mode.lutd, gs = mode.gscale;
+    var drive = 0.12 + 0.88 * S.amp;
+    var jit = P.jit * (0.25 + 0.75 * drive) * drive;
+    var df = Math.exp(-P.damp * dt);
+    var att = P.att;
+    var jdt = jit * dt;
+    var ag = 1 + 5 * (S.agitate / 0.65);
+    var ag = 1 + 5 * (S.agitate / 0.65);
+
+    for (var i = 0; i < N; i++) {
+      var x = PX[i], y = PY[i];
+      var r = Math.sqrt(x * x + y * y);
+      if (r < 1e-5) r = 1e-5;
+      var ri = Math.min(r, 1) * CLI;
+      var i0 = ri | 0; if (i0 > CLI - 1) i0 = CLI - 1;
+      var fr = ri - i0;
+      var j = lut[i0] + (lut[i0 + 1] - lut[i0]) * fr;
+      var jd = lutd[i0] + (lutd[i0 + 1] - lutd[i0]) * fr;
+
+      /* cos(mθ), sin(mθ) by Chebyshev recurrence */
+      var cth = x / r, sth = y / r;
+      var cm = 1, cmPrev = 0, sm = 0, smPrev = 0;
+      var c1 = cth, s1 = sth;
+      if (mm === 0) { cm = 1; sm = 0; }
+      else if (mm === 1) { cm = c1; sm = s1; }
+      else {
+        var cA = 1, cB = c1, sA = 0, sB = s1;
+        for (var k = 2; k <= mm; k++) {
+          var cC = 2 * cth * cB - cA;
+          var sC = 2 * cth * sB - sA;
+          cA = cB; cB = cC; sA = sB; sB = sC;
+        }
+        cm = cB; sm = sB;
+      }
+
+      var f = j * cm;
+      var dr = jd * cm;
+      var dth = -mm * j * sm / r;
+      var gx = (dr * cth - dth * sth) * gs;
+      var gy = (dr * sth + dth * cth) * gs;
+
+      var af = Math.abs(f);
+      var gm = Math.sqrt(gx * gx + gy * gy);
+      var shake = 1 + P.flat * Math.max(0, 0.16 - gm) / 0.16;
+      var pull = (gx * gx + gy * gy);
+      pull = P.norm ? f / (pull + 0.0025) : f;
+      if (pull > 4) pull = 4; else if (pull < -4) pull = -4;
+      var vx = VX[i] * df - att * pull * gx * dt;
+      var vy = VY[i] * df - att * pull * gy * dt;
+      if (af < 0.03) { var st = Math.exp(-P.stick * dt); vx *= st; vy *= st; }
+
+      var kick = jdt * (P.floor + af * 1.5) * shake * ag;
+      vx += (Math.random() - 0.5) * kick;
+      vy += (Math.random() - 0.5) * kick;
+
+      var sp2 = vx * vx + vy * vy;
+      if (sp2 > P.maxv * P.maxv) {
+        var sc = P.maxv / Math.sqrt(sp2);
+        vx *= sc; vy *= sc; sp2 = P.maxv * P.maxv;
+      }
+
+      x += vx * dt; y += vy * dt;
+      var rr = x * x + y * y;
+      if (rr > 0.995) {
+        var rl = Math.sqrt(rr);
+        var nx = x / rl, ny = y / rl;
+        x = nx * 0.995; y = ny * 0.995;
+        var vr = vx * nx + vy * ny;
+        if (vr > 0) { vx -= 1.2 * vr * nx; vy -= 1.2 * vr * ny; }
+      }
+
+      PX[i] = x; PY[i] = y; VX[i] = vx; VY[i] = vy;
+      FX[i] = f; SPEED[i] = Math.sqrt(sp2);
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     density pressure: sand piles push their neighbours along the node line
+     so the figure reads as an even trail of powder instead of beads
+     --------------------------------------------------------------------- */
+  var GRID = 128;
+  var gcount = new Uint16Array(GRID * GRID);
+  var grainX = new Int16Array(N), grainY = new Int16Array(N);
+
+  function pressurePass(dt) {
+    if (P.press <= 0) return;
+    var i, gx, gy, k;
+    gcount.fill(0);
+    for (i = 0; i < N; i++) {
+      gx = ((PX[i] + 1) * 0.5 * GRID) | 0; if (gx < 0) gx = 0; else if (gx > GRID - 1) gx = GRID - 1;
+      gy = ((PY[i] + 1) * 0.5 * GRID) | 0; if (gy < 0) gy = 0; else if (gy > GRID - 1) gy = GRID - 1;
+      grainX[i] = gx; grainY[i] = gy;
+      gcount[gy * GRID + gx]++;
+    }
+    var kk = P.press * dt;
+    var pmin = P.pressMin;
+    for (i = 0; i < N; i++) {
+      gx = grainX[i]; gy = grainY[i];
+      var here = gcount[gy * GRID + gx];
+      if (here <= pmin) continue;
+      var ex = here - pmin;
+      var l = gx > 0 ? gcount[gy * GRID + gx - 1] : 0;
+      var r = gx < GRID - 1 ? gcount[gy * GRID + gx + 1] : 0;
+      var d = gy > 0 ? gcount[(gy - 1) * GRID + gx] : 0;
+      var u = gy < GRID - 1 ? gcount[(gy + 1) * GRID + gx] : 0;
+      VX[i] -= (r - l) * kk * ex;
+      VY[i] -= (u - d) * kk * ex;
+      if (P.pressJit > 0) {
+        var jj = P.pressJit * ex * dt;
+        VX[i] += (Math.random() - 0.5) * jj;
+        VY[i] += (Math.random() - 0.5) * jj;
+      }
+    }
+  }
+
+  function simulate(dt) {
+    if (S.agitate > 0) S.agitate = Math.max(0, S.agitate - dt);
+    if (S.plate === 'square') stepSquare(dt); else stepCircle(dt);
+    pressurePass(dt);
+  }
+
+  function fieldAt(x, y) {
+    if (S.plate === 'square') {
+      var mode = SQR[S.idx];
+      var np = mode.n * PI, mp = mode.m * PI;
+      return (cosL(np * x) * cosL(mp * y) - cosL(mp * x) * cosL(np * y)) * 0.5;
+    }
+    var mc = CIR[S.idx];
+    var r = Math.sqrt(x * x + y * y) || 1e-6;
+    var ri = Math.min(r, 1) * CLI, i0 = Math.min(ri | 0, CLI - 1), fr = ri - i0;
+    var j = mc.lut[i0] + (mc.lut[i0 + 1] - mc.lut[i0]) * fr;
+    var cm = 1;
+    if (mc.m > 0) {
+      var th = Math.atan2(y, x), c = Math.cos(th), s = Math.sin(th);
+      if (mc.m === 1) cm = c;
+      else {
+        var cA = 1, cB = c;
+        for (var k = 2; k <= mc.m; k++) { var cC = 2 * c * cB - cA; cA = cB; cB = cC; }
+        cm = cB;
+      }
+    }
+    return j * cm;
+  }
+
+  function metrics() {
+    var sum = 0, near = 0, i, f;
+    for (i = 0; i < N; i++) {
+      f = Math.abs(fieldAt(PX[i], PY[i]));
+      sum += f;
+      if (f < 0.05) near++;
+    }
+    return {
+      meanAbsF: sum / N,
+      nearNode: near / N,
+      particles: N,
+      plate: S.plate,
+      modeIndex: S.idx,
+      modeCount: S.plate === 'square' ? SQR.length : CIR.length
+    };
+  }
+
+  /* ======================================================================
+     5. palettes & renderer
+     ====================================================================== */
+  var PALETTES = [
+    {
+      id: 'gold', name: '골드 샌드', bg: [10, 7, 5], accent: '#ffc978',
+      tints: ['#fff4d8', '#ffd39a', '#ff9f52']
+    },
+    {
+      id: 'cyan', name: '사이버 시안', bg: [3, 9, 12], accent: '#7ff4ff',
+      tints: ['#e2ffff', '#8bf3ff', '#3fa8ff']
+    },
+    {
+      id: 'aurora', name: '오로라 네온', bg: [6, 5, 14], accent: '#9dffd8',
+      tints: ['#b6ffe8', '#63d8ff', '#c98bff']
+    },
+    {
+      id: 'crimson', name: '크림슨 엠버', bg: [11, 4, 4], accent: '#ff8a5c',
+      tints: ['#ffe3c2', '#ff9a5c', '#ff4d63']
+    }
+  ];
+  var PAL_COLORS = [];          // [palette][tone*6+bucket] rgba strings
+  var PAL_HEX = [];             // accent rgb triplets for plate glow
+
+  function hexToRgb(h) {
+    var v = parseInt(h.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function buildPaletteColors() {
+    PAL_COLORS = []; PAL_HEX = [];
+    for (var p = 0; p < PALETTES.length; p++) {
+      var pal = PALETTES[p];
+      PAL_HEX.push(hexToRgb(pal.accent));
+      var rows = [];
+      for (var t = 0; t < 3; t++) {
+        var base = hexToRgb(pal.tints[t]);
+        for (var b = 0; b < 6; b++) {
+          var k = b / 5;
+          var r = Math.round(lerp(base[0], 255, k * 0.0));
+          var g = Math.round(lerp(base[1], 255, k * 0.0));
+          var bl = Math.round(lerp(base[2], 255, k * 0.0));
+          var al = 0.075 + b * 0.155;                 // 0.075 … 0.85
+          rows.push('rgba(' + r + ',' + g + ',' + bl + ',' + al.toFixed(3) + ')');
+        }
+      }
+      PAL_COLORS.push(rows);
+    }
+  }
+  buildPaletteColors();
+
+  var canvas = $('#plate');
+  var ctx = canvas.getContext('2d', { alpha: false });
+  var bloom = document.createElement('canvas');
+  var bctx = bloom.getContext('2d', { alpha: true });
+  var glow = document.createElement('canvas');
+  var gctx = glow.getContext('2d', { alpha: true });
+
+  var vw = 0, vh = 0, dpr = 1;
+  var cx = 0, cy = 0, half = 300;
+  var plateGlow = null;
+  var bgFill = 'rgba(10,7,5,0.115)';
+
+  function resize() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.max(2, Math.round(vw * dpr));
+    canvas.height = Math.max(2, Math.round(vh * dpr));
+    bloom.width = Math.max(2, Math.round(vw * dpr * 0.25));
+    bloom.height = Math.max(2, Math.round(vh * dpr * 0.25));
+    glow.width = Math.max(2, Math.round(vw * dpr * 0.09));
+    glow.height = Math.max(2, Math.round(vh * dpr * 0.09));
+    layoutPlate();
+    paintBackground();
+  }
+
+  function layoutPlate() {
+    var dock = $('#dock');
+    var dockTop = dock ? dock.getBoundingClientRect().top : vh - 180;
+    var topPad = window.innerWidth < 760 ? 140 : 112;
+    var availH = Math.max(220, dockTop - topPad - 26);
+    var availW = vw - (window.innerWidth < 760 ? 48 : 560);
+    if (availW < 220) availW = vw - 60;
+
+    half = Math.min(availH / 2, availW / 2, 342);
+    cx = vw / 2;
+    cy = topPad + availH / 2;
+
+    var rgb = PAL_HEX[S.palette] || [255, 201, 120];
+    /* created in plate-local coordinates: drawPlate() has already translated to (cx, cy) */
+    plateGlow = ctx.createRadialGradient(0, -half * 0.18, half * 0.02, 0, 0, half * 1.75);
+    plateGlow.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.035)');
+    plateGlow.addColorStop(0.5, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.010)');
+    plateGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+
+  function paintBackground() {
+    var pal = PALETTES[S.palette];
+    bgFill = 'rgba(' + pal.bg[0] + ',' + pal.bg[1] + ',' + pal.bg[2] + ',' + V.fade + ')';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgb(' + pal.bg[0] + ',' + pal.bg[1] + ',' + pal.bg[2] + ')';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    document.documentElement.style.setProperty('--bg', 'rgb(' + pal.bg[0] + ',' + pal.bg[1] + ',' + pal.bg[2] + ')');
+  }
+
+  var paths = new Array(18);
+  var ripples = [];
+
+  function drawPlate(g) {
+    var r = half;
+    var rgb = PAL_HEX[S.palette];
+    g.save();
+    g.translate(cx, cy);
+
+    /* ambient glow */
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = plateGlow;
+    g.fillRect(-vw, -vh, vw * 2, vh * 2);
+
+    g.globalCompositeOperation = 'source-over';
+
+    /* rim ticks */
+    g.strokeStyle = 'rgba(255,255,255,0.075)';
+    g.lineWidth = 1;
+    if (S.plate === 'square') {
+      g.strokeRect(-r, -r, r * 2, r * 2);
+      g.strokeStyle = 'rgba(255,255,255,0.16)';
+      var L = Math.max(10, r * 0.05);
+      var corners = [[-r, -r, 1, 1], [r, -r, -1, 1], [-r, r, 1, -1], [r, r, -1, -1]];
+      for (var i = 0; i < 4; i++) {
+        var c = corners[i];
+        g.beginPath();
+        g.moveTo(c[0] + c[2] * L, c[1]);
+        g.lineTo(c[0], c[1]);
+        g.lineTo(c[0], c[1] + c[3] * L);
+        g.stroke();
+      }
+      /* faint centimetre ticks along the bottom edge */
+      g.strokeStyle = 'rgba(255,255,255,0.05)';
+      for (var t = 1; t < 18; t++) {
+        var px = -r + (r * 2) * (t / 18);
+        g.beginPath();
+        g.moveTo(px, r);
+        g.lineTo(px, r - (t % 3 === 0 ? 6 : 3));
+        g.stroke();
+      }
+    } else {
+      g.beginPath();
+      g.arc(0, 0, r, 0, PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.arc(0, 0, r * 0.999, 0, PI * 2);
+      g.strokeStyle = 'rgba(255,255,255,0.03)';
+      g.stroke();
+      /* instrument dial ticks */
+      for (var k = 0; k < 72; k++) {
+        var a = k / 72 * PI * 2;
+        var long = k % 6 === 0;
+        g.strokeStyle = long ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.05)';
+        g.beginPath();
+        g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        g.lineTo(Math.cos(a) * (r + (long ? 9 : 4)), Math.sin(a) * (r + (long ? 9 : 4)));
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  function render() {
+    var g = ctx;
+    var w = canvas.width, h = canvas.height;
+
+    /* 1. trail fade */
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = bgFill;
+    g.fillRect(0, 0, w, h);
+
+    /* 2. plate & particles in CSS pixel space */
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawPlate(g);
+
+    var colors = PAL_COLORS[S.palette];
+    var i, p;
+    for (i = 0; i < 18; i++) paths[i] = new Path2D();
+    var halo = V.halo > 0 ? new Path2D() : null;
+
+    var cxp = cx, cyp = cy, hf = half;
+    for (i = 0; i < N; i++) {
+      var sx = cxp + PX[i] * hf;
+      var sy = cyp + PY[i] * hf;
+      if (sx < -8 || sx > vw + 8 || sy < -8 || sy > vh + 8) continue;
+      var b = 0.6 + 0.4 * Math.min(1, SPEED[i] * 0.8);
+      var bi = (b * 5.4) | 0;
+      if (bi > 5) bi = 5;
+      var size = V.sizeMin + b * V.sizeGain;
+      var bucket = (TONE[i] % V.tones) * 6 + bi;
+      paths[bucket].rect(sx - size * 0.5, sy - size * 0.5, size, size);
+      if (halo) halo.rect(sx - V.halo * 0.5, sy - V.halo * 0.5, V.halo, V.halo);
+    }
+
+    if (halo) {
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = V.haloAlpha;
+      g.fillStyle = colors[2];
+      g.fill(halo);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = V.alphaGain;
+    for (i = 0; i < 18; i++) {
+      g.fillStyle = colors[i];
+      g.fill(paths[i]);
+    }
+    g.globalAlpha = 1;
+
+    /* 3. ripples from taps */
+    if (ripples.length) {
+      for (i = ripples.length - 1; i >= 0; i--) {
+        var rp = ripples[i];
+        rp.t += 1 / 60;
+        var k = rp.t / 0.9;
+        if (k >= 1) { ripples.splice(i, 1); continue; }
+        g.globalCompositeOperation = 'lighter';
+        g.strokeStyle = 'rgba(255,255,255,' + (0.16 * (1 - k)).toFixed(3) + ')';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.arc(rp.x, rp.y, rp.r * (0.15 + k * 1.1), 0, PI * 2);
+        g.stroke();
+      }
+    }
+
+    /* 4. bloom: quarter-resolution copy, upscaled additively */
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.clearRect(0, 0, bloom.width, bloom.height);
+    bctx.setTransform(dpr * 0.25, 0, 0, dpr * 0.25, 0, 0);
+    bctx.globalCompositeOperation = 'lighter';
+    if (halo) { bctx.globalAlpha = V.haloAlpha * 1.4; bctx.fillStyle = colors[2]; bctx.fill(halo); bctx.globalAlpha = 1; }
+    for (i = 0; i < 18; i++) {
+      bctx.fillStyle = colors[i];
+      bctx.fill(paths[i]);
+    }
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = V.bloom;
+    g.drawImage(bloom, 0, 0, w, h);
+
+    if (V.bloom2 > 0) {
+      gctx.setTransform(1, 0, 0, 1, 0, 0);
+      gctx.clearRect(0, 0, glow.width, glow.height);
+      gctx.setTransform(dpr * 0.09, 0, 0, dpr * 0.09, 0, 0);
+      gctx.globalCompositeOperation = 'lighter';
+      for (i = 0; i < 18; i++) {
+        gctx.fillStyle = colors[i];
+        gctx.fill(paths[i]);
+      }
+      g.globalAlpha = V.bloom2;
+      g.drawImage(glow, 0, 0, w, h);
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ======================================================================
+     6. audio synthesizer
+     ====================================================================== */
+  var ac = null, master = null, osc = [], tremNode = null;
+  var soundWanted = true;
+
+  function ensureAudio() {
+    if (!ac) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try { ac = new Ctx(); } catch (e) { return; }
+      master = ac.createGain();
+      master.gain.value = 0;
+      var filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1800;
+      filter.Q.value = 0.55;
+
+      tremNode = ac.createGain();
+      tremNode.gain.value = 1;
+      var lfo = ac.createOscillator();
+      lfo.frequency.value = 0.55;
+      var lfoAmt = ac.createGain();
+      lfoAmt.gain.value = 0.16;
+      lfo.connect(lfoAmt);
+      lfoAmt.connect(tremNode.gain);
+      try { lfo.start(); } catch (e) { }
+
+      var specs = [
+        { type: 'sine', gain: 1.0, mult: 1 },
+        { type: 'sine', gain: 0.15, mult: 2.002 },
+        { type: 'triangle', gain: 0.055, mult: 3.006 }
+      ];
+      for (var i = 0; i < specs.length; i++) {
+        var o = ac.createOscillator();
+        o.type = specs[i].type;
+        var gg = ac.createGain();
+        gg.gain.value = specs[i].gain;
+        o.connect(gg);
+        gg.connect(filter);
+        o.start();
+        osc.push({ node: o, mult: specs[i].mult });
+      }
+      filter.connect(tremNode);
+      tremNode.connect(master);
+      master.connect(ac.destination);
+      updateAudio(true);
+      applyVolume(0.4);
+    }
+    if (ac.state === 'suspended') { ac.resume().catch(function () { }); }
+  }
+
+  function applyVolume(tc) {
+    if (!ac || !master) return;
+    var target = (S.sound && soundWanted) ? 0.085 * (0.35 + 0.65 * S.amp) : 0;
+    master.gain.setTargetAtTime(target, ac.currentTime, tc || 0.09);
+  }
+
+  function updateAudio(immediate) {
+    if (!ac) return;
+    var f = modeHz(currentMode(), S.plate);
+    var t = ac.currentTime;
+    var tcst = immediate ? 0.001 : 0.06;
+    for (var i = 0; i < osc.length; i++) {
+      osc[i].node.frequency.setTargetAtTime(f * osc[i].mult, t, tcst);
+    }
+  }
+
+  /* ======================================================================
+     7. microphone
+     ====================================================================== */
+  var micStream = null, micAnalyser = null, micData = null, micSrcNode = null;
+  var lastSnap = 0, micFrames = 0;
+
+  function stopMic() {
+    S.mic = false;
+    S.micLevel = 0;
+    if (micStream) {
+      try { micStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) { }
+      micStream = null;
+    }
+    if (micSrcNode) { try { micSrcNode.disconnect(); } catch (e) { } micSrcNode = null; }
+    if (micAnalyser) { try { micAnalyser.disconnect(); } catch (e) { } micAnalyser = null; }
+    micData = null;
+    var btn = $('#btnMic');
+    btn.classList.remove('is-on');
+    btn.setAttribute('aria-pressed', 'false');
+    updateMicMeter();
+  }
+
+  function toggleMic() {
+    if (S.mic) { stopMic(); showToast('마이크 듣기를 멈췄습니다'); return; }
+    ensureAudio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('이 브라우저에서는 마이크를 쓸 수 없습니다. 슬라이더와 드래그로 조작할 수 있어요.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function (stream) {
+      micStream = stream;
+      if (!ac) { ensureAudio(); }
+      micSrcNode = ac.createMediaStreamSource(stream);
+      micAnalyser = ac.createAnalyser();
+      micAnalyser.fftSize = 4096;
+      micAnalyser.smoothingTimeConstant = 0.72;
+      micSrcNode.connect(micAnalyser);
+      micData = new Uint8Array(micAnalyser.frequencyBinCount);
+      S.mic = true;
+      var btn = $('#btnMic');
+      btn.classList.add('is-on');
+      btn.setAttribute('aria-pressed', 'true');
+      showToast('마이크로 소리를 듣고 있습니다 · 휘파람이나 소리의 높낮이에 가장 가까운 공명 모드로 맞춰집니다');
+    }).catch(function () {
+      showToast('마이크를 쓸 수 없습니다 · 권한이 거부되었거나 장치가 없습니다. 터치·슬라이더 조작은 그대로 동작합니다.');
+    });
+  }
+
+  function analyseMic() {
+    if (!S.mic || !micAnalyser) return;
+    micAnalyser.getByteFrequencyData(micData);
+    var binHz = ac.sampleRate / micAnalyser.fftSize;
+    var maxBin = Math.min(micData.length - 2, Math.floor(4200 / binHz));
+    var best = 0, bestI = -1;
+    for (var i = 2; i < maxBin; i++) {
+      if (micData[i] > best) { best = micData[i]; bestI = i; }
+    }
+    S.micLevel = S.micLevel * 0.6 + (best / 255) * 0.4;
+    updateMicMeter();
+    if (best < 96 || bestI < 0) return;
+
+    var a = micData[bestI - 1] || 0, b = best, c = micData[bestI + 1] || 0;
+    var denom = (2 * b - a - c) || 1;
+    var delta = clamp((c - a) / (2 * denom), -0.5, 0.5);
+    var hz = (bestI + delta) * binHz;
+
+    var now = performance.now();
+    if (now - lastSnap < 380) return;
+
+    var modes = S.plate === 'square' ? SQR : CIR;
+    var bestIdx = -1, bestDist = 1e9;
+    for (var k = 0; k < modes.length; k++) {
+      var mf = modeHz(modes[k], S.plate);
+      var d = Math.abs(Math.log(hz / mf));
+      if (d < bestDist) { bestDist = d; bestIdx = k; }
+    }
+    if (bestIdx >= 0 && bestDist < 0.16 && bestIdx !== S.idx) {
+      lastSnap = now;
+      setMode(bestIdx);
+    }
+  }
+
+  /* ======================================================================
+     8. UI
+     ====================================================================== */
+  var el = {};
+  ['roKicker', 'roMode', 'roFreq', 'roOmega', 'roDeg', 'roIdx', 'roFps',
+    'formulaCard', 'fxBody', 'toast', 'hint', 'freqSlider', 'ampSlider',
+    'freqVal', 'ampVal', 'ticks', 'btnSweep', 'btnMic', 'btnSeed', 'btnSave',
+    'btnFormula', 'btnSound', 'btnClean', 'btnCleanExit', 'micFill', 'dock',
+    'palettes', 'readout', 'hud'].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  function modeText(mode) {
+    if (S.plate === 'square') return '(' + mode.n + ', ' + mode.m + ')';
+    return 'm ' + mode.m + ' · s ' + mode.s;
+  }
+  function subValue(mode) {
+    return S.plate === 'square' ? 'ω ' + mode.w.toFixed(3) : 'α ' + mode.a.toFixed(3);
+  }
+
+  function updateReadout() {
+    var mode = currentMode();
+    var modes = S.plate === 'square' ? SQR : CIR;
+    el.roKicker.textContent = S.plate === 'square' ? '정사각 판 · SQUARE PLATE' : '원형 판 · CIRCULAR MEMBRANE';
+    el.roMode.textContent = modeText(mode);
+    el.roFreq.textContent = Math.round(modeHz(mode, S.plate)) + ' Hz';
+    el.roOmega.textContent = subValue(mode);
+    var deg = S.plate === 'square' ? mode.deg : 1;
+    el.roDeg.textContent = deg > 1 ? '퇴화 ' + deg + '중 모드' : (S.plate === 'square' ? '단일 모드' : '방사 ' + mode.s + '차');
+    el.roDeg.classList.toggle('is-hot', deg > 1);
+    el.roIdx.textContent = (S.idx + 1) + ' / ' + modes.length;
+    document.title = 'Resonance Sand — ' + modeText(mode);
+  }
+
+  function updateFormula() {
+    var mode = currentMode();
+    if (S.plate === 'square') {
+      el.fxBody.innerHTML =
+        '<div class="fx-title">정사각 판 · CHLADNI FIGURE</div>' +
+        '<div class="fx-eq">f(x, y) = cos(<b>n</b>πx)·cos(<b>m</b>πy)<br><span class="fx-indent">− cos(<b>m</b>πx)·cos(<b>n</b>πy)</span></div>' +
+        '<div class="fx-nums"><span>n = <b>' + mode.n + '</b></span><span>m = <b>' + mode.m + '</b></span>' +
+        '<span>ω = √(n²+m²) = <b>' + mode.w.toFixed(2) + '</b></span></div>' +
+        '<div class="fx-note">모래는 |f| = 0인 마디선으로 흘러 모입니다. 같은 ω를 갖는 모드는 퇴화 주파수로 묶입니다.</div>';
+    } else {
+      el.fxBody.innerHTML =
+        '<div class="fx-title">원형 판 · CIRCULAR MEMBRANE</div>' +
+        '<div class="fx-eq">f(r, θ) = J<sub>m</sub>(α·r)·cos(mθ)</div>' +
+        '<div class="fx-nums"><span>m = <b>' + mode.m + '</b></span><span>s = <b>' + mode.s + '</b></span>' +
+        '<span>α = <b>' + mode.a.toFixed(3) + '</b></span></div>' +
+        '<div class="fx-note">α는 베셀 함수 J<sub>m</sub>의 ' + mode.s + '번째 영점입니다. 테두리가 고정된 원판의 고유 진동 모드입니다.</div>';
+    }
+  }
+
+  function modePos(mode) {
+    var modes = S.plate === 'square' ? SQR : CIR;
+    var lo = S.plate === 'square' ? modes[0].w : modes[0].a;
+    var hi = S.plate === 'square' ? modes[modes.length - 1].w : modes[modes.length - 1].a;
+    var v = S.plate === 'square' ? mode.w : mode.a;
+    return (v - lo) / (hi - lo || 1);
+  }
+
+  function buildTicks() {
+    var modes = S.plate === 'square' ? SQR : CIR;
+    var html = '';
+    for (var i = 0; i < modes.length; i++) {
+      var deg = S.plate === 'square' ? modes[i].deg : 1;
+      var p = modePos(modes[i]) * 100;
+      html += '<i data-i="' + i + '" class="' + (deg > 1 ? 'deg' : '') + '" style="left:' + p.toFixed(2) + '%"></i>';
+    }
+    el.ticks.innerHTML = html;
+  }
+
+  function markTicks() {
+    var kids = el.ticks.children;
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].classList.toggle('on', +kids[i].getAttribute('data-i') === S.idx);
+    }
+  }
+
+  function syncSliders() {
+    var mode = currentMode();
+    el.freqSlider.value = String(Math.round(modePos(mode) * 1000));
+    el.ampSlider.value = String(Math.round(S.amp * 100));
+    el.freqVal.textContent = modeText(mode);
+    el.ampVal.textContent = Math.round(S.amp * 100) + '%';
+    updateSliderFill(el.freqSlider);
+    updateSliderFill(el.ampSlider);
+    markTicks();
+  }
+
+  function updateSliderFill(inp) {
+    var pct = (inp.value - inp.min) / (inp.max - inp.min) * 100;
+    inp.style.setProperty('--fill', pct.toFixed(2) + '%');
+  }
+
+  function setMode(i, silent) {
+    var modes = S.plate === 'square' ? SQR : CIR;
+    i = clamp(i, 0, modes.length - 1);
+    if (i === S.idx && S.modeInit) return;
+    S.idx = i;
+    S.modeInit = true;
+    /* a short burst of vibration, like a real plate when the drive frequency
+       changes: it lifts the sand off lines the two modes share so the new
+       figure can form evenly */
+    S.agitate = 0.65;
+    updateReadout();
+    updateFormula();
+    syncSliders();
+    updateAudio();
+  }
+
+  function setAmp(v) {
+    S.amp = clamp(v, 0, 1);
+    el.ampSlider.value = String(Math.round(S.amp * 100));
+    el.ampVal.textContent = Math.round(S.amp * 100) + '%';
+    updateSliderFill(el.ampSlider);
+    applyVolume();
+  }
+
+  function setPlate(plate) {
+    if (plate === S.plate) return;
+    S.plate = plate;
+    S.idx = 0;
+    S.modeInit = false;
+    var modes = plate === 'square' ? SQR : CIR;
+    var prefer = plate === 'square' ? findSquareMode(4, 6) : findCircleMode(4, 2);
+    S.idx = prefer >= 0 ? prefer : Math.floor(modes.length * 0.35);
+    S.modeInit = true;
+
+    document.querySelectorAll('.seg-btn').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-plate') === plate);
+    });
+    seedParticles();
+    buildTicks();
+    updateReadout();
+    updateFormula();
+    syncSliders();
+    updateAudio();
+    layoutPlate();
+  }
+
+  function findSquareMode(n, m) {
+    for (var i = 0; i < SQR.length; i++) if (SQR[i].n === n && SQR[i].m === m) return i;
+    return -1;
+  }
+  function findCircleMode(m, s) {
+    for (var i = 0; i < CIR.length; i++) if (CIR[i].m === m && CIR[i].s === s) return i;
+    return -1;
+  }
+
+  function applyPalette(p) {
+    S.palette = p;
+    var pal = PALETTES[p];
+    document.documentElement.style.setProperty('--accent', pal.accent);
+    var rgb = PAL_HEX[p];
+    document.documentElement.style.setProperty('--accent-dim', 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.16)');
+    document.querySelectorAll('.swatch').forEach(function (b, i) {
+      b.classList.toggle('is-on', i === p);
+      b.setAttribute('aria-pressed', i === p ? 'true' : 'false');
+    });
+    paintBackground();
+    layoutPlate();
+  }
+
+  function showToast(msg, ms) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('is-on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.toast.classList.remove('is-on'); }, ms || 4200);
+  }
+
+  function updateMicMeter() {
+    if (!el.micFill) return;
+    el.micFill.style.width = Math.round(clamp(S.micLevel * 1.6, 0, 1) * 100) + '%';
+  }
+
+  function toggleSound() {
+    S.sound = !S.sound;
+    el.btnSound.classList.toggle('is-on', S.sound);
+    el.btnSound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    ensureAudio();
+    applyVolume(0.06);
+    showToast(S.sound ? '소리를 켰습니다' : '소리를 껐습니다', 1600);
+  }
+
+  function toggleClean() {
+    S.clean = !S.clean;
+    document.body.classList.toggle('clean', S.clean);
+    showToast(S.clean ? '감상 모드 · 오른쪽 아래 버튼이나 Esc 로 돌아갑니다' : '조작 패널을 다시 표시합니다', 2600);
+  }
+
+  function savePNG() {
+    var d = new Date();
+    var pad = function (v) { return v < 10 ? '0' + v : '' + v; };
+    var name = 'Resonance_Sand_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.png';
+    try {
+      canvas.toBlob(function (blob) {
+        if (!blob) { showToast('이미지를 저장하지 못했습니다'); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 5000);
+        showToast('작품을 PNG로 저장했습니다 · ' + name, 5000);
+      }, 'image/png');
+    } catch (e) {
+      showToast('이미지를 저장하지 못했습니다');
+    }
+  }
+
+  /* ------------------------------ dock wiring --------------------------- */
+  document.querySelectorAll('.seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      ensureAudio();
+      setPlate(b.getAttribute('data-plate'));
+    });
+  });
+
+  (function buildSwatches() {
+    var host = el.palettes;
+    if (!host) return;
+    for (var i = 0; i < PALETTES.length; i++) {
+      var p = PALETTES[i];
+      var b = document.createElement('button');
+      b.className = 'swatch' + (i === 0 ? ' is-on' : '');
+      b.title = p.name;
+      b.setAttribute('aria-label', p.name + ' 팔레트');
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.style.background = 'linear-gradient(135deg,' + p.tints[0] + ' 0%,' + p.tints[1] + ' 55%,' + p.tints[2] + ' 100%)';
+      (function (idx) {
+        b.addEventListener('click', function () { ensureAudio(); applyPalette(idx); });
+      })(i);
+      host.appendChild(b);
+    }
+  })();
+
+  el.freqSlider.addEventListener('input', function () {
+    ensureAudio();
+    var modes = S.plate === 'square' ? SQR : CIR;
+    var lo = S.plate === 'square' ? modes[0].w : modes[0].a;
+    var hi = S.plate === 'square' ? modes[modes.length - 1].w : modes[modes.length - 1].a;
+    var target = lerp(lo, hi, (+el.freqSlider.value) / 1000);
+    var best = 0, bd = 1e9;
+    for (var i = 0; i < modes.length; i++) {
+      var v = S.plate === 'square' ? modes[i].w : modes[i].a;
+      var d = Math.abs(v - target);
+      if (d < bd) { bd = d; best = i; }
+    }
+    el.freqVal.textContent = modeText(modes[best]);
+    setMode(best);
+    updateSliderFill(el.freqSlider);
+  });
+
+  el.ampSlider.addEventListener('input', function () {
+    ensureAudio();
+    setAmp((+el.ampSlider.value) / 100);
+  });
+
+  el.btnSweep.addEventListener('click', function () {
+    ensureAudio();
+    S.sweep = !S.sweep;
+    el.btnSweep.classList.toggle('is-on', S.sweep);
+    el.btnSweep.setAttribute('aria-pressed', S.sweep ? 'true' : 'false');
+    S.sweepAcc = 0;
+    showToast(S.sweep ? '자동 스윕 · 모드 사이를 천천히 오갑니다' : '자동 스윕을 멈췄습니다', 2200);
+  });
+
+  el.btnMic.addEventListener('click', function () { toggleMic(); });
+  el.btnSeed.addEventListener('click', function () {
+    seedParticles();
+    showToast('모래를 다시 뿌렸습니다', 1600);
+  });
+  el.btnSave.addEventListener('click', function () { savePNG(); });
+  el.btnFormula.addEventListener('click', function () {
+    var on = el.formulaCard.classList.toggle('is-on');
+    el.btnFormula.classList.toggle('is-on', on);
+    el.btnFormula.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  el.btnSound.addEventListener('click', function () { ensureAudio(); toggleSound(); });
+  el.btnClean.addEventListener('click', function () { toggleClean(); });
+  el.btnCleanExit.addEventListener('click', function () { toggleClean(); });
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'Escape' && S.clean) { toggleClean(); return; }
+    if (k === 'ArrowRight') { setMode(S.idx + 1); e.preventDefault(); }
+    else if (k === 'ArrowLeft') { setMode(S.idx - 1); e.preventDefault(); }
+    else if (k === 'ArrowUp') { setAmp(S.amp + 0.05); e.preventDefault(); }
+    else if (k === 'ArrowDown') { setAmp(S.amp - 0.05); e.preventDefault(); }
+    else if (k === ' ') { el.btnSweep.click(); e.preventDefault(); }
+    else if (k === '1') { setPlate('square'); }
+    else if (k === '2') { setPlate('circle'); }
+    else if (k === 'm' || k === 'M') { ensureAudio(); toggleSound(); }
+    else if (k === 'h' || k === 'H') { toggleClean(); }
+    else if (k === 's' || k === 'S') { savePNG(); }
+    else if (k === 'r' || k === 'R') { seedParticles(); }
+    else if (k === 'f' || k === 'F') { el.btnFormula.click(); }
+  });
+
+  /* ======================================================================
+     9. pointer interaction on the plate
+     ====================================================================== */
+  var drag = null;
+
+  function plateCoords(clientX, clientY) {
+    return { x: (clientX - cx) / half, y: (clientY - cy) / half };
+  }
+
+  function sprinkleAt(px, py, count) {
+    count = count || 520;
+    for (var k = 0; k < count; k++) {
+      var i = (Math.random() * N) | 0;
+      var ang = Math.random() * PI * 2;
+      var rad = Math.random() * 0.035;
+      var x = px + Math.cos(ang) * rad;
+      var y = py + Math.sin(ang) * rad;
+      if (S.plate === 'circle') {
+        var rr = Math.sqrt(x * x + y * y);
+        if (rr > 0.98) { x *= 0.98 / rr; y *= 0.98 / rr; }
+      } else {
+        x = clamp(x, -0.99, 0.99); y = clamp(y, -0.99, 0.99);
+      }
+      PX[i] = x; PY[i] = y;
+      VX[i] = (Math.random() - 0.5) * 0.9;
+      VY[i] = (Math.random() - 0.5) * 0.9;
+    }
+    /* shock wave: push the surrounding sand outward */
+    for (var j = 0; j < N; j++) {
+      var dx = PX[j] - px, dy = PY[j] - py;
+      var d2 = dx * dx + dy * dy;
+      if (d2 < 0.12 && d2 > 1e-6) {
+        var d = Math.sqrt(d2);
+        var s = (1 - d / 0.346) * 2.6;
+        VX[j] += (dx / d) * s;
+        VY[j] += (dy / d) * s;
+      }
+    }
+    ripples.push({ x: cx + px * half, y: cy + py * half, r: half * 0.42, t: 0 });
+  }
+
+  function pointerDown(e) {
+    ensureAudio();
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (drag) return;
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    drag = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
+      moved: 0, t0: performance.now(), accX: 0
+    };
+    e.preventDefault();
+  }
+
+  function pointerMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+
+    drag.accX += dx;
+    var stepPx = 13;
+    while (drag.accX >= stepPx) { setMode(S.idx + 1); drag.accX -= stepPx; }
+    while (drag.accX <= -stepPx) { setMode(S.idx - 1); drag.accX += stepPx; }
+
+    if (dy !== 0) setAmp(S.amp - dy * 0.0034);
+    e.preventDefault();
+  }
+
+  function pointerUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dt = performance.now() - drag.t0;
+    if (drag.moved < 9 && dt < 420) {
+      var p = plateCoords(e.clientX, e.clientY);
+      if (Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1) {
+        if (S.plate === 'circle' && Math.sqrt(p.x * p.x + p.y * p.y) > 1) return;
+        sprinkleAt(p.x, p.y);
+      }
+    }
+    drag = null;
+  }
+
+  canvas.addEventListener('pointerdown', pointerDown);
+  window.addEventListener('pointermove', pointerMove, { passive: false });
+  window.addEventListener('pointerup', pointerUp);
+  window.addEventListener('pointercancel', function () { drag = null; });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    setAmp(S.amp - e.deltaY * 0.0007);
+  }, { passive: false });
+
+  /* ======================================================================
+     10. boot, animation loop, debug API
+     ====================================================================== */
+  var lastT = 0, fpsSmooth = 60, fpsAcc = 0, fpsFrames = 0, fpsShown = 0, frameCount = 0, physAcc = 0;
+
+  function updateFPS(dtMs) {
+    fpsAcc += dtMs; fpsFrames++;
+    if (fpsAcc > 400) {
+      var f = 1000 / (fpsAcc / fpsFrames);
+      fpsSmooth = fpsSmooth * 0.5 + f * 0.5;
+      fpsAcc = 0; fpsFrames = 0;
+      var rounded = Math.round(fpsSmooth);
+      if (rounded !== fpsShown) {
+        fpsShown = rounded;
+        if (el.roFps) el.roFps.textContent = rounded + ' fps';
+      }
+    }
+  }
+
+  function loop(now) {
+    if (!lastT) lastT = now;
+    var dt = (now - lastT) / 1000;
+    lastT = now;
+    if (dt > 0.06) dt = 0.06;
+    if (dt <= 0) dt = 1 / 60;
+
+    if (S.sweep) {
+      S.sweepAcc += dt;
+      if (S.sweepAcc > 0.62) {
+        S.sweepAcc = 0;
+        var next = S.idx + S.sweepDir;
+        var modes = S.plate === 'square' ? SQR : CIR;
+        if (next >= modes.length - 1 || next <= 0) S.sweepDir *= -1;
+        setMode(clamp(next, 0, modes.length - 1));
+      }
+    }
+
+    /* fixed 120 Hz integration: identical physics at any frame rate */
+    if (S.frozen) { lastT = now; requestAnimationFrame(loop); return; }
+    if (S.paused) { physAcc = 0; }
+    physAcc += dt;
+    var h = 1 / 120, steps = 0;
+    while (physAcc >= h && steps < 8 && !S.paused) { simulate(h); physAcc -= h; steps++; }
+    if (physAcc > h) physAcc = h;
+
+    if (S.mic && (frameCount % 2 === 0)) analyseMic();
+
+    render();
+    updateFPS(dt * 1000);
+    frameCount++;
+    requestAnimationFrame(loop);
+  }
+
+  function boot() {
+    resize();
+    seedParticles();
+    buildTicks();
+    applyPalette(0);
+    setPlate('square');
+    S.idx = findSquareMode(4, 6);
+    if (S.idx < 0) S.idx = 0;
+    S.modeInit = true;
+    updateReadout();
+    updateFormula();
+    syncSliders();
+    updateAudio(true);
+
+    window.addEventListener('resize', function () {
+      resize();
+      buildTicks();
+      syncSliders();
+    });
+
+    /* first gesture unlocks audio on browsers with autoplay protection */
+    window.addEventListener('pointerdown', function once() {
+      ensureAudio();
+      window.removeEventListener('pointerdown', once);
+    }, { once: true });
+
+    el.hint.classList.add('is-on');
+    setTimeout(function () { el.hint.classList.remove('is-on'); }, 6200);
+
+    requestAnimationFrame(loop);
+
+    /* warm-up: settle the initial figure so the first frame is already alive */
+    for (var i = 0; i < 180; i++) simulate(1 / 60);
+    render();
+  }
+
+  /* ------------------------------ debug API ----------------------------- */
+  window.__RS = {
+    ready: false,
+    state: function () {
+      return {
+        plate: S.plate, idx: S.idx, mode: modeText(currentMode()),
+        amp: S.amp, palette: S.palette, particles: N,
+        modeCount: S.plate === 'square' ? SQR.length : CIR.length,
+        hz: Math.round(modeHz(currentMode(), S.plate)),
+        sound: S.sound, mic: S.mic, sweep: S.sweep, clean: S.clean,
+        half: half, cx: cx, cy: cy, dpr: dpr
+      };
+    },
+    setPlate: function (p) { setPlate(p); },
+    setMode: function (i) { setMode(clamp(i | 0, 0, (S.plate === 'square' ? SQR : CIR).length - 1)); },
+    setAmp: function (v) { setAmp(v); },
+    setPalette: function (p) { applyPalette(p); },
+    simulate: function (seconds) {
+      var steps = Math.round((seconds || 1) * 60);
+      for (var i = 0; i < steps; i++) simulate(1 / 60);
+      /* drop the trails left by the settling motion so the frame shows the
+         settled figure only (same as letting the plate rest for a second) */
+      paintBackground();
+      render();
+      return steps;
+    },
+    metrics: metrics,
+    positions: function () {
+      var out = new Array(N * 2);
+      for (var i = 0; i < N; i++) { out[i * 2] = PX[i]; out[i * 2 + 1] = PY[i]; }
+      return out;
+    },
+    renderStats: function () {
+      var nan = 0, out = 0, buckets = new Array(18).fill(0), xmin = 9, xmax = -9, ymin = 9, ymax = -9, spd = 0, led = 0;
+      for (var i = 0; i < N; i++) {
+        if (!isFinite(PX[i]) || !isFinite(PY[i]) || !isFinite(SPEED[i])) { nan++; continue; }
+        if (PX[i] < xmin) xmin = PX[i];
+        if (PX[i] > xmax) xmax = PX[i];
+        if (PY[i] < ymin) ymin = PY[i];
+        if (PY[i] > ymax) ymax = PY[i];
+        spd += SPEED[i];
+        var b = 0.6 + 0.4 * Math.min(1, SPEED[i] * 0.8);
+        var bi = (b * 5.4) | 0; if (bi > 5) bi = 5;
+        buckets[(TONE[i] % V.tones) * 6 + bi]++;
+      }
+      return { nan: nan, buckets: buckets, bbox: [xmin, xmax, ymin, ymax], meanSpeed: spd / N, V: V, P: P };
+    },
+    histogram: function (bins) {
+      bins = bins || 8;
+      var h = new Array(bins * bins).fill(0);
+      for (var i = 0; i < N; i++) {
+        var bx = Math.min(bins - 1, Math.max(0, Math.floor((PX[i] + 1) / 2 * bins)));
+        var by = Math.min(bins - 1, Math.max(0, Math.floor((PY[i] + 1) / 2 * bins)));
+        h[by * bins + bx]++;
+      }
+      return h;
+    },
+    profile: function (frames) {
+      frames = frames || 24;
+      var t0 = performance.now();
+      for (var i = 0; i < frames; i++) simulate(1 / 60);
+      var t1 = performance.now();
+      for (var j = 0; j < frames; j++) render();
+      var t2 = performance.now();
+      return {
+        simMs: +((t1 - t0) / frames).toFixed(2),
+        renderMs: +((t2 - t1) / frames).toFixed(2),
+        pixels: canvas.width * canvas.height, dpr: dpr
+      };
+    },
+    fps: function () { return Math.round(fpsSmooth); },
+    modes: function () {
+      if (S.plate === 'square') {
+        return SQR.map(function (m) { return { n: m.n, m: m.m, w: m.w, deg: m.deg }; });
+      }
+      return CIR.map(function (m) { return { m: m.m, s: m.s, a: m.a }; });
+    },
+    tuning: P,
+    pause: function (v) { S.paused = !!v; physAcc = 0; },
+    freeze: function (v) { S.frozen = !!v; physAcc = 0; },
+    setTuning: function (o) { for (var k in o) if (k in P) P[k] = o[k]; },
+    setVisual: function (o) { for (var k in o) if (k in V) V[k] = o[k]; paintBackground(); }
+  };
+  window.__RS.ready = true;
+
+  boot();
+})();
+
+</script>
+</body>
+</html>

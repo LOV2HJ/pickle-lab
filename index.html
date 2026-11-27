@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<meta name="description" content="Pickle Lab — WebGL2, Web Audio, 캔버스로 만든 인터랙티브 웹 아케이드 3종.">
+<meta property="og:title" content="Pickle Lab · Web Arcade">
+<meta property="og:description" content="Interactive Web Labs &amp; Games built with Pickle">
+<title>Pickle Lab · Web Arcade</title>
+<style>
+  :root{
+    --bg:#070b18;
+    --bg-2:#0b1226;
+    --ink:#eaf0ff;
+    --ink-dim:#9aa8c7;
+    --ink-faint:#6b7a9c;
+    --line:rgba(160,185,255,.14);
+    --glass:rgba(146,176,255,.055);
+    --glass-2:rgba(146,176,255,.085);
+    --cyan:#5fe3ff;
+    --amber:#ffc46b;
+    --sunset:#ff7a59;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 620px at 12% -10%, rgba(64,120,255,.22), transparent 62%),
+      radial-gradient(900px 560px at 92% 4%, rgba(255,110,80,.14), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(90,60,220,.16), transparent 65%),
+      linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 46%, #05080f 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard","Apple SD Gothic Neo","Helvetica Neue",Segoe UI,Roboto,"Malgun Gothic",sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 40px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:linear-gradient(rgba(160,185,255,.045) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(160,185,255,.045) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at 50% 26%, #000 0%, transparent 76%);
+    -webkit-mask-image:radial-gradient(circle at 50% 26%, #000 0%, transparent 76%);
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;width:100%;max-width:1060px}
+
+  /* ── header ── */
+  header{text-align:center;margin-bottom:44px}
+  .mark{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:7px 15px 7px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--glass);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 0 4px rgba(95,227,255,.14), 0 0 14px rgba(95,227,255,.85);
+  }
+  h1{
+    margin:22px 0 10px;
+    font-size:clamp(34px,8.2vw,58px);
+    line-height:1.05;
+    letter-spacing:-.025em;
+    font-weight:800;
+  }
+  h1 .grad{
+    background:linear-gradient(102deg,#8ff4ff 0%,#a9c2ff 42%,#ffb98a 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+  .lede{
+    margin:0 auto;max-width:38ch;
+    color:var(--ink-dim);font-size:clamp(14px,3.6vw,16px);
+  }
+
+  /* ── cards ── */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  @media (min-width:760px){
+    .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+  }
+
+  .card{
+    position:relative;
+    display:flex;flex-direction:column;
+    padding:22px 20px 20px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:linear-gradient(180deg,var(--glass-2),var(--glass));
+    backdrop-filter:blur(18px) saturate(130%);
+    -webkit-backdrop-filter:blur(18px) saturate(130%);
+    box-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 18px 44px -28px rgba(0,0,0,.9);
+    overflow:hidden;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0 0 auto;height:2px;
+    background:var(--accent-line);
+    opacity:.9;
+  }
+  .card:hover,.card:focus-within{
+    transform:translateY(-4px);
+    border-color:rgba(180,205,255,.3);
+    box-shadow:0 1px 0 rgba(255,255,255,.07) inset, 0 26px 60px -30px rgba(0,0,0,.95);
+  }
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .glyph{
+    width:40px;height:40px;border-radius:12px;
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:17px;
+  }
+  .num{
+    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    font-size:11.5px;letter-spacing:.2em;color:var(--ink-faint);
+  }
+  h2{
+    margin:0 0 8px;
+    font-size:19.5px;line-height:1.25;letter-spacing:-.01em;font-weight:700;
+  }
+  h2 small{
+    display:block;margin-top:5px;
+    font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);
+  }
+  .desc{
+    margin:0 0 18px;
+    color:var(--ink-dim);font-size:14px;
+    flex:1 1 auto;
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .tag{
+    font-size:11px;letter-spacing:.05em;
+    padding:4px 9px;border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    background:rgba(255,255,255,.03);
+    white-space:nowrap;
+  }
+  .go{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 15px;
+    border-radius:13px;
+    border:1px solid rgba(255,255,255,.13);
+    background:rgba(255,255,255,.055);
+    color:var(--ink);
+    text-decoration:none;
+    font-size:14.5px;font-weight:700;
+    transition:background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .go .arrow{transition:transform .2s ease}
+  .go:hover,.go:focus-visible{
+    background:var(--accent-strong);
+    border-color:transparent;
+    color:#06101f;
+    outline:none;
+  }
+  .go:hover .arrow,.go:focus-visible .arrow{transform:translateX(4px)}
+
+  /* accents */
+  .c-cyan{--accent:#5fe3ff;--accent-soft:rgba(95,227,255,.11);--accent-line:linear-gradient(90deg,rgba(95,227,255,.95),rgba(95,227,255,0));
+          --accent-strong:linear-gradient(100deg,#7beeff,#4fd2f0)}
+  .c-amber{--accent:#ffc46b;--accent-soft:rgba(255,196,107,.11);--accent-line:linear-gradient(90deg,rgba(255,196,107,.95),rgba(255,196,107,0));
+          --accent-strong:linear-gradient(100deg,#ffd493,#f7b455)}
+  .c-sunset{--accent:#ff8a63;--accent-soft:rgba(255,138,99,.11);--accent-line:linear-gradient(90deg,rgba(255,138,99,.95),rgba(255,138,99,0));
+          --accent-strong:linear-gradient(100deg,#ffa07d,#f3805c)}
+
+  /* ── footer ── */
+  footer{
+    margin-top:40px;text-align:center;
+    color:var(--ink-faint);font-size:12px;
+  }
+  footer .sep{margin:0 8px;opacity:.5}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+    .card:hover,.card:focus-within{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="mark"><span class="dot"></span>Pickle Lab</div>
+    <h1>Web <span class="grad">Arcade</span></h1>
+    <p class="lede">브라우저에서 바로 도는 인터랙티브 실험 3종. 설치도, 로그인도 필요 없습니다.</p>
+  </header>
+
+  <main class="grid">
+
+    <article class="card c-cyan">
+      <div class="top">
+        <div class="glyph" aria-hidden="true">◈</div>
+        <div class="num">01</div>
+      </div>
+      <h2>ChronoQuant 3D<small>Quant Machine</small></h2>
+      <p class="desc">호가와 체결이 3D 공간에서 실시간으로 흐르는 퀀트 체결 머신. 봇의 WebSocket 스트림을 그대로 시각화합니다.</p>
+      <div class="tags">
+        <span class="tag">WebGL2</span>
+        <span class="tag">실시간</span>
+        <span class="tag">데스크톱 권장</span>
+      </div>
+      <a class="go" href="chronoquant/">바로 실행 <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card c-amber">
+      <div class="top">
+        <div class="glyph" aria-hidden="true">✦</div>
+        <div class="num">02</div>
+      </div>
+      <h2>Resonance Sand<small>Sound Field</small></h2>
+      <p class="desc">소리와 진동이 모래 위에 새기는 무늬. 주파수를 올리면 입자가 저절로 도형을 그립니다.</p>
+      <div class="tags">
+        <span class="tag">Web Audio</span>
+        <span class="tag">Canvas</span>
+        <span class="tag">모바일 지원</span>
+      </div>
+      <a class="go" href="resonance-sand/">바로 실행 <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card c-sunset">
+      <div class="top">
+        <div class="glyph" aria-hidden="true">▰</div>
+        <div class="num">03</div>
+      </div>
+      <h2>City Racing<small>Sunset Circuit</small></h2>
+      <p class="desc">노을 지는 해안 도로를 달리는 아케이드 레이서. 최고 기록에 도전하고 더 빠른 차를 해금하세요.</p>
+      <div class="tags">
+        <span class="tag">Arcade</span>
+        <span class="tag">터치 조작</span>
+        <span class="tag">모바일 지원</span>
+      </div>
+      <a class="go" href="city-racing/">바로 실행 <span class="arrow">→</span></a>
+    </article>
+
+  </main>
+
+  <footer>
+    Built with Pickle
+    <span class="sep">·</span>3 labs
+    <span class="sep">·</span>GitHub Pages
+  </footer>
+
+</div>
+</body>
+</html>
