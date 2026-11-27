@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Pickle Lab 5개 페이지 최종 검증.
+"""Pickle Lab 6개 페이지 최종 검증.
 
-  1) 런처: 카드 4장·링크 4개·반응형 열 수(1/2/4)
-  2~5) 각 앱: 콘솔/페이지 에러 0, 첫 제스처 후 AudioContext 'running',
+  1) 런처: 카드 6장·링크 6개·반응형 열 수(1/2/3)
+  2~6) 각 앱: 콘솔/페이지 에러 0, 첫 제스처 후 AudioContext 'running',
        ? 설명서 열기/닫기, 가로 오버플로 없음, 44px 미만 터치 타깃 없음
 """
 import json
@@ -117,11 +117,13 @@ def run_launcher(browser):
         tag = "launcher/" + name
         cards = page.eval_on_selector_all(".card", "els => els.length")
         hrefs = page.eval_on_selector_all(".card .go", "els => els.map(e => e.getAttribute('href'))")
-        chk(tag + ": 카드 4장", cards == 4, cards)
-        chk(tag + ": 링크 4개", hrefs == ["chronoquant/", "resonance-sand/", "city-racing/", "crimson-blade/"], hrefs)
-        chk(tag + ": 푸터 4 labs", page.eval_on_selector("footer", "e => e.textContent.includes('4 labs')"))
+        chk(tag + ": 카드 6장", cards == 6, cards)
+        chk(tag + ": 링크 6개", hrefs == ["chronoquant/", "resonance-sand/", "city-racing/", "crimson-blade/",
+                                       "aether-flux/", "neon-bastion/"], hrefs)
+        chk(tag + ": 푸터 6 labs", page.eval_on_selector("footer", "e => e.textContent.includes('6 labs')"))
+        chk(tag + ": 헤더 설명 6종", page.eval_on_selector(".lede", "e => e.textContent.includes('실험 6종')"))
         cols = page.evaluate("getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length")
-        want = 1 if w < 600 else (2 if w < 1080 else 4)
+        want = 1 if w < 600 else (2 if w < 900 else 3)
         chk(tag + ": 열 수 %d" % want, cols == want, cols)
         chk(tag + ": 콘솔/페이지 에러 없음", not [c for c in box["console"] if c["type"] == "error"] and not box["errors"],
             box["errors"][:2])
@@ -151,7 +153,7 @@ def run_app(browser, app, opener, closer, expect_state=None):
             return False
 
         # 각 앱의 '시작'이 있으면 먼저 실행
-        if app in ("city-racing", "crimson-blade"):
+        if app in ("city-racing", "crimson-blade", "neon-bastion"):
             tap("#btnStart", 3200 if app == "city-racing" else 1500)
         else:
             page.mouse.click(w / 2, h / 2)
@@ -162,6 +164,7 @@ def run_app(browser, app, opener, closer, expect_state=None):
           if (window.__RS && window.__RS.state) return window.__RS.state().audio;
           if (window.__CR__ && window.__CR__.audio) return window.__CR__.audio();
           if (window.__CBG && window.__CBG.state) return window.__CBG.state().audio;
+          if (window.__NB && window.__NB.state) return window.__NB.state().audio;
           return 'unknown';
         }""")
         chk(tag + ": 첫 제스처 후 오디오 running", audio == "running", audio)
@@ -202,6 +205,7 @@ def run_app(browser, app, opener, closer, expect_state=None):
 expect_state_expected = {
     "city-racing": "paused",
     "crimson-blade": "paused",
+    "neon-bastion": "playing",
 }
 
 
@@ -217,6 +221,8 @@ def main():
                 "(() => document.getElementById('pause').classList.contains('hidden') ? 'playing' : 'paused')()")
         run_app(browser, "crimson-blade", "#btnGuideHud", ("#scrGuide", "#btnGuideClose"),
                 "(() => document.getElementById('scrPause').classList.contains('on') ? 'paused' : 'other')()")
+        run_app(browser, "neon-bastion", "#btnHelp", ("#help", "#btnHelpClose"),
+                "(() => window.__NB.state().paused ? 'paused' : 'playing')()")
         browser.close()
 
     report["ok"] = all(c["ok"] for c in report["checks"])
