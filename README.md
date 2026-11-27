@@ -10,6 +10,7 @@
 | 02 | Resonance Sand — 소리 공명 모래판 | [`resonance-sand/`](resonance-sand/) | Web Audio · Canvas 2D |
 | 03 | CITY RACING — 선셋 서킷 | [`city-racing/`](city-racing/) | Canvas 2D · 터치 조작 |
 | 04 | CRIMSON BLADE — 진홍의 검 | [`crimson-blade/`](crimson-blade/) | Canvas 2D · 액션 RPG · 터치 조작 |
+| 05 | Aether Flux — GPU 유체 빛 & 펜타토닉 사운드 캔버스 | [`aether-flux/`](aether-flux/) | WebGL2 유체(WebGL1 폴백) · Web Audio |
 
 ## 구성
 
@@ -19,12 +20,13 @@ chronoquant/index.html     ChronoQuant 3D
 resonance-sand/index.html  Resonance Sand
 city-racing/index.html     City Racing · Sunset Circuit
 crimson-blade/index.html   Crimson Blade · 진홍의 검 (액션 RPG)
+aether-flux/index.html     Aether Flux · GPU 유체 빛 & 펜타토닉 사운드
 .nojekyll                  GitHub Pages Jekyll 처리 비활성화
 ```
 
 ## 공통 기능
 
-- **인앱 `?` 설명서** — 네 앱 모두 상단바 `?` 버튼으로 사용법 모달을 엽니다. (City Racing·Crimson Blade 는 게임 중 열면 자동 일시정지)
+- **인앱 `?` 설명서** — 다섯 앱 모두 상단바 `?` 버튼으로 사용법 모달을 엽니다. (City Racing·Crimson Blade 는 게임 중 열면 자동 일시정지)
 - **iOS Safari 사운드** — 첫 터치의 동기 흐름 안에서 `AudioContext` 생성 → `resume()` → 1샘플 무음 버퍼 재생으로 잠금을 풉니다. 아이폰 측면 무음 스위치가 켜져 있으면 Web Audio 는 들리지 않습니다.
 - **하이브리드 UI** — 390×844(세로) · 844×390(가로) · 태블릿 · 데스크톱에서 버튼 44px 터치 타깃, safe-area 여백, 겹침 없는 배치를 유지합니다.
 

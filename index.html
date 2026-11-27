@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
-<meta name="description" content="Pickle Lab — WebGL2, Web Audio, 캔버스로 만든 인터랙티브 웹 아케이드 4종.">
+<meta name="description" content="Pickle Lab — WebGL2, Web Audio, 캔버스로 만든 인터랙티브 웹 아케이드 5종.">
 <meta property="og:title" content="Pickle Lab · Web Arcade">
 <meta property="og:description" content="Interactive Web Labs &amp; Games built with Pickle">
 <title>Pickle Lab · Web Arcade</title>
@@ -109,8 +109,12 @@
   @media (min-width:600px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   }
-  @media (min-width:1080px){
-    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  @media (min-width:900px){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  }
+  @media (min-width:1240px){
+    .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+    .wrap{max-width:1280px}
   }
   @media (max-width:600px){
     .card{padding:18px 16px 16px}
@@ -205,6 +209,8 @@
           --accent-strong:linear-gradient(100deg,#ffa07d,#f3805c)}
   .c-crimson{--accent:#ff6178;--accent-soft:rgba(255,97,120,.12);--accent-line:linear-gradient(90deg,rgba(255,97,120,.95),rgba(255,97,120,0));
           --accent-strong:linear-gradient(100deg,#ff8a9a,#e4324a)}
+  .c-violet{--accent:#b48bff;--accent-soft:rgba(180,139,255,.12);--accent-line:linear-gradient(90deg,rgba(180,139,255,.95),rgba(180,139,255,0));
+          --accent-strong:linear-gradient(100deg,#cbaaff,#8e5cf0)}
 
   /* ── footer ── */
   footer{
@@ -226,7 +232,7 @@
   <header>
     <div class="mark"><span class="dot"></span>Pickle Lab</div>
     <h1>Web <span class="grad">Arcade</span></h1>
-    <p class="lede">브라우저에서 바로 도는 인터랙티브 실험 4종. 설치도, 로그인도 필요 없습니다.</p>
+    <p class="lede">브라우저에서 바로 도는 인터랙티브 실험 5종. 설치도, 로그인도 필요 없습니다.</p>
   </header>
 
   <main class="grid">
@@ -291,11 +297,26 @@
       <a class="go" href="crimson-blade/">바로 실행 <span class="arrow">→</span></a>
     </article>
 
+    <article class="card c-violet">
+      <div class="top">
+        <div class="glyph" aria-hidden="true">◉</div>
+        <div class="num">05</div>
+      </div>
+      <h2>Aether Flux<small>Fluid Synth</small></h2>
+      <p class="desc">손끝에서 발광하는 유체 잉크가 흐르고, 그 높이가 펜타토닉 음계가 됩니다. GPU 유체 역학 위에 그리는 빛.</p>
+      <div class="tags">
+        <span class="tag">WebGL2</span>
+        <span class="tag">Web Audio</span>
+        <span class="tag">모바일 지원</span>
+      </div>
+      <a class="go" href="aether-flux/">바로 실행 <span class="arrow">→</span></a>
+    </article>
+
   </main>
 
   <footer>
     Built with Pickle
-    <span class="sep">·</span>4 labs
+    <span class="sep">·</span>5 labs
     <span class="sep">·</span>GitHub Pages
   </footer>
 
