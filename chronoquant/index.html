@@ -1,8 +1,8 @@
 <!--
   ChronoQuant 3D — 단일 HTML 빌드 (엔진: real)
-  build: 20261127T154927Z
+  build: 20261127T174904Z
   sources: engine_3d.js, sound_engine.js, live_feed.js, quant_sim.js, app.js + styles.css + index.html
-  sha256: 926fb4aae72a0a0638f283b81e29cf67a9b50f2c4736efdff9b3a731dadfa165
+  sha256: 4c9de6ed1751e9dd5170addcc08615909ae10d0980065d4960d6ccc3642a6486
   외부 CDN·의존성 0
 -->
 <!DOCTYPE html>
@@ -441,6 +441,10 @@ em { font-style: normal; }
 .cq-btn--panel { display: none; }
 .cq-btn--icon .cq-ico { font-size: 12px; line-height: 1; }
 .cq-btn--ghost { background: transparent; }
+
+/* 패널 본문 래퍼 — 데스크톱에서는 패널의 flex 흐름을 그대로 쓰고,
+   모바일에서는 이 영역만 스크롤되어 주문 주입 버튼이 항상 아래에 남는다. */
+.cq-panel__body { display: contents; }
 
 /* ----------------------------------------------------------------- panels */
 .cq-panel {
@@ -1294,6 +1298,170 @@ em { font-style: normal; }
   word-break: break-all;
 }
 
+/* ------------------------------------------------------------- guide modal */
+.cq-guide .cq-modal__card {
+  width: min(660px, 100%);
+  padding: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border-color: rgba(56, 189, 248, 0.28);
+  background: linear-gradient(160deg, rgba(18, 30, 51, 0.985), rgba(6, 11, 21, 0.99));
+}
+.cq-guide__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid rgba(148, 178, 220, 0.12);
+  background: linear-gradient(180deg, rgba(22, 37, 61, 0.99), rgba(13, 22, 38, 0.96));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.cq-guide__title { min-width: 0; }
+.cq-guide__title h2 { margin: 3px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.cq-guide__kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.22em; color: var(--core); }
+.cq-guide__lead {
+  margin: 0;
+  padding: 13px 18px;
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--muted);
+  background: rgba(8, 14, 25, 0.55);
+  border-bottom: 1px solid rgba(148, 178, 220, 0.1);
+}
+.cq-guide__lead b { color: var(--text); }
+.cq-guide__sec { padding: 14px 18px 2px; border-top: 1px solid rgba(148, 178, 220, 0.09); }
+.cq-guide__sec:first-of-type { border-top: 0; }
+.cq-guide__sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cq-guide__num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #05121f;
+  background: linear-gradient(135deg, #7dd3fc, var(--core));
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+.cq-guide__sec p { font-size: 11.5px; line-height: 1.72; color: var(--muted); }
+.cq-guide__sec p b { color: var(--text); }
+.cq-guide__list { display: flex; flex-direction: column; gap: 5px; }
+.cq-guide__list li {
+  position: relative;
+  padding-left: 11px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.cq-guide__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.72);
+}
+.cq-guide__list b { color: var(--text); font-weight: 650; }
+.cq-guide code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 178, 220, 0.14);
+  color: #bcd9f6;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.cq-guide__chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.cq-guide__chips li {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 178, 220, 0.18);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cq-guide__chips b { margin-right: 4px; color: var(--text); }
+.cq-guide__parts { display: flex; flex-direction: column; gap: 6px; }
+.cq-guide__parts > div {
+  display: grid;
+  grid-template-columns: 134px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(148, 178, 220, 0.05);
+}
+.cq-guide__parts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.cq-guide__parts dt i {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent, var(--core));
+  box-shadow: 0 0 8px var(--accent, var(--core));
+}
+.cq-guide__parts dt em { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; color: var(--dim); }
+.cq-guide__parts dd { font-size: 11px; line-height: 1.6; color: var(--muted); }
+.cq-guide__key {
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(239, 68, 68, 0.36);
+  background: rgba(239, 68, 68, 0.16);
+  color: #ffd7d7;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cq-guide__sec--sound { background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), transparent 72%); }
+.cq-guide__foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(148, 178, 220, 0.12);
+  background: linear-gradient(180deg, rgba(10, 17, 29, 0.6), rgba(7, 12, 22, 0.98));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.cq-btn--help {
+  color: var(--core);
+  border-color: rgba(56, 189, 248, 0.34);
+  background: rgba(56, 189, 248, 0.1);
+  font-size: 13px;
+  font-weight: 800;
+}
+.cq-btn--help:hover { color: #dff3ff; border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.18); }
+.cq-btn--sound { width: auto; padding: 7px 10px; gap: 5px; }
+.cq-btn--sound .cq-btn__label { font-size: 10.5px; letter-spacing: 0.02em; }
+body.guide-open .cq-tour-card { opacity: 0.35; }
+
 /* toast */
 .cq-toast {
   position: absolute;
@@ -1405,12 +1573,13 @@ em { font-style: normal; }
   .cq-explode {
     left: auto;
     right: 10px;
-    bottom: calc(36dvh + 46px);
+    bottom: calc(42dvh + 34px);
     transform: none;
-    padding: 5px 10px;
+    padding: 7px 12px;
     gap: 7px;
+    min-height: 44px;
   }
-  .cq-explode input[type="range"] { width: 92px; }
+  .cq-explode input[type="range"] { width: 104px; height: 28px; }
   .cq-tour-card { top: 150px; bottom: auto; }
   .cq-status { font-size: 8.5px; gap: 10px; padding: 0 10px; }
   .cq-status__build { display: none; }
@@ -1439,16 +1608,18 @@ em { font-style: normal; }
   .cq-chip { padding: 5px 8px; font-size: 10px; }
   .cq-sel select { padding: 5px 18px 5px 8px; font-size: 10px; max-width: 124px; }
 
+  /* 가로 모드: 왼쪽에 세로 기둥 패널 — 3D 무대는 오른쪽 넓은 영역에 남는다 */
   .cq-panel--left {
-    top: auto;
+    top: 56px;
     bottom: 30px;
     left: 8px;
     right: auto;
-    width: 224px;
-    max-height: 62dvh;
+    width: 210px;
+    max-height: none;
     gap: 8px;
     padding: 10px;
   }
+  .cq-panel--left .cq-panel__body { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
   .cq-panel--left .cq-spark { display: none; }
   .cq-panel--left .cq-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cq-panel--left .cq-pnl__value { font-size: 18px; }
@@ -1477,12 +1648,127 @@ em { font-style: normal; }
   .cq-explode__label { display: none; }
 }
 
+/* --------------------------------------------------- guide / tools mobile */
+@media (max-width: 900px) {
+  .cq-tools { gap: 4px; }
+  /* 터치 타깃 44px — 한 손으로 누를 수 있는 크기 */
+  .cq-btn--icon { width: 44px; min-height: 44px; padding: 0; }
+  .cq-btn--sound { width: 44px; min-height: 44px; padding: 0; }
+  .cq-btn--sound .cq-btn__label { display: none; }
+  .cq-btn { min-width: 44px; min-height: 44px; }
+  .cq-act { min-height: 46px; font-size: 12px; }
+  .cq-part { padding: 10px 9px; min-height: 44px; }
+  .cq-chip { min-height: 44px; }
+  .cq-sel select { min-height: 44px; }
+  .cq-tab { min-height: 44px; }
+  /* 하단 시트: 본문만 스크롤하고 주문 주입 버튼은 시트 바닥에 고정 */
+  .cq-panel--left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 42dvh;
+    overflow: hidden;
+  }
+  .cq-panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 2px;
+  }
+  .cq-actions {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 3;
+    margin: 0;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(148, 178, 220, 0.12);
+    background: linear-gradient(180deg, rgba(9, 14, 24, 0.9), rgba(9, 14, 24, 0.98));
+  }
+  .cq-guide .cq-modal { padding: 10px; }
+  .cq-guide .cq-modal__card { max-height: calc(100dvh - 20px); }
+  .cq-guide__head { padding: 12px 14px 10px; }
+  .cq-guide__title h2 { font-size: 15px; }
+  .cq-guide__lead { padding: 11px 14px; font-size: 11.5px; }
+  .cq-guide__sec { padding: 12px 14px 2px; }
+  .cq-guide__sec h3 { font-size: 12px; }
+  .cq-guide__sec p,
+  .cq-guide__list li { font-size: 11px; }
+  .cq-guide__parts > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .cq-guide__parts dd { font-size: 10.5px; }
+  .cq-guide__foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .cq-guide__foot .cq-btn { flex: 1 1 auto; min-height: 40px; }
+}
+
+/* 폰 폭에서는 워드마크를 접고 마크만 남겨 44px 버튼 7개가 한 줄에 들어가게 한다 */
+@media (max-width: 560px) {
+  .cq-brand { gap: 0; }
+  .cq-brand__mark { width: 34px; height: 34px; border-radius: 11px; }
+  .cq-brand__text { display: none; }
+  .cq-tools { gap: 3px; }
+  .cq-topbar { gap: 6px 6px; }
+}
+@media (max-width: 380px) {
+  .cq-btn--icon { width: 40px; }
+  .cq-btn--sound { width: 40px; }
+  .cq-tools { gap: 2px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------------------------------------------- 모바일 가로(landscape) 최종 덮어쓰기
+   위의 공통 모바일 규칙(max-width:900px)보다 뒤에 와야 적용된다. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .cq-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 10px;
+  }
+  .cq-brand { grid-column: 1; grid-row: 1; gap: 0; }
+  .cq-brand__mark { width: 34px; height: 34px; border-radius: 11px; }
+  .cq-brand__text { display: none; }
+  .cq-center {
+    grid-column: 2; grid-row: 1;
+    justify-content: flex-start;
+    min-width: 0;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cq-center::-webkit-scrollbar { display: none; }
+  .cq-regimes { flex-wrap: nowrap; justify-content: flex-start; }
+  .cq-tools { grid-column: 3; grid-row: 1; gap: 3px; }
+  .cq-btn--icon, .cq-btn--sound { width: 44px; min-height: 44px; }
+
+  /* 왼쪽 세로 기둥 패널 — 3D 무대는 오른쪽에 넓게 남는다 */
+  .cq-panel--left {
+    top: 52px;
+    bottom: 28px;
+    left: 8px;
+    right: auto;
+    width: 206px;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 7px;
+    padding: 9px;
+  }
+  .cq-panel--left .cq-panel__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 8px; }
+  .cq-actions { flex: 0 0 auto; }
+  .cq-explode { left: auto; right: 10px; bottom: 30px; }
+  .cq-tour-card { bottom: 30px; }
 }
 </style>
 </head>
@@ -1547,6 +1833,9 @@ em { font-style: normal; }
     </div>
 
     <div class="cq-tools">
+      <button class="cq-btn cq-btn--icon cq-btn--help" id="btn-guide" type="button" aria-haspopup="dialog" aria-controls="guide-modal" title="사용 설명서 (?) — 이 화면 사용법과 소리 안내">
+        <span aria-hidden="true">?</span><span class="cq-sr">사용 설명서</span>
+      </button>
       <button class="cq-btn cq-btn--icon" id="btn-play" type="button" aria-pressed="true" title="일시정지 (Space)">
         <span class="cq-ico" data-icon="pause" aria-hidden="true">❚❚</span>
         <span class="cq-sr">일시정지</span>
@@ -1557,11 +1846,12 @@ em { font-style: normal; }
       <button class="cq-btn" id="btn-tour" type="button" aria-pressed="false" title="오토 투어 (T)">
         <span aria-hidden="true">◐</span><span class="cq-btn__label">오토 투어</span>
       </button>
-      <button class="cq-btn cq-btn--icon" id="btn-sound" type="button" aria-pressed="false" title="사운드 켜기/끄기 (M)">
+      <button class="cq-btn cq-btn--icon cq-btn--sound" id="btn-sound" type="button" aria-pressed="true" aria-label="소리 켜짐 — 누르면 음소거" title="🔊 소리 켜짐 — 누르면 음소거 (M)">
         <span class="cq-ico" data-icon="sound" aria-hidden="true">🔊</span>
+        <span class="cq-btn__label" data-label>소리 켜짐</span>
         <span class="cq-sr">사운드</span>
       </button>
-      <button class="cq-btn cq-btn--icon" id="btn-reset" type="button" title="카메라 리셋 (R)">
+      <button class="cq-btn cq-btn--icon cq-btn--reset" id="btn-reset" type="button" title="카메라 리셋 (R)">
         <span aria-hidden="true">⌖</span><span class="cq-sr">뷰 리셋</span>
       </button>
       <button class="cq-btn cq-btn--icon cq-btn--panel" id="btn-panels" type="button" aria-expanded="false" title="상세 패널">
@@ -1571,97 +1861,98 @@ em { font-style: normal; }
   </header>
 
   <aside class="cq-panel cq-panel--left" id="panel-left" aria-label="실시간 퀀트 지표">
-    <section class="cq-ticker" id="live-ticker" hidden aria-live="polite">
-      <div class="cq-ticker__head">
-        <span class="cq-badge cq-badge--live" id="ticker-badge">CONNECTING</span>
-        <b class="cq-ticker__sym" id="ticker-symbol">–</b>
-        <em class="cq-ticker__src" id="ticker-src">–</em>
-      </div>
-      <div class="cq-ticker__price">
-        <span id="ticker-price">–</span>
-        <span class="cq-ticker__chg" id="ticker-change">0.00%</span>
-      </div>
-      <div class="cq-ticker__meta">
-        <span>패킷 <b id="ticker-pps">0</b>/s</span>
-        <span>지연 <b id="ticker-lat">–</b></span>
-        <span>누적 <b id="ticker-total">0</b></span>
-      </div>
-    </section>
-    <section class="cq-pnl">
-      <div class="cq-pnl__head">
-        <span class="cq-eyebrow">누적 PnL</span>
-        <span class="cq-badge" id="hud-pnl-delta">+0.00%</span>
-      </div>
-      <div class="cq-pnl__value" id="hud-pnl">+₩0</div>
-      <canvas class="cq-spark" id="sparkline" aria-label="자산 곡선"></canvas>
-      <div class="cq-pnl__meta">
-        <span>EQUITY <b id="hud-equity">₩50,000,000</b></span>
-        <span>MDD <b id="hud-mdd" class="is-warn">0.00%</b></span>
-      </div>
-    </section>
+    <div class="cq-panel__body">
+      <section class="cq-ticker" id="live-ticker" hidden aria-live="polite">
+        <div class="cq-ticker__head">
+          <span class="cq-badge cq-badge--live" id="ticker-badge">CONNECTING</span>
+          <b class="cq-ticker__sym" id="ticker-symbol">–</b>
+          <em class="cq-ticker__src" id="ticker-src">–</em>
+        </div>
+        <div class="cq-ticker__price">
+          <span id="ticker-price">–</span>
+          <span class="cq-ticker__chg" id="ticker-change">0.00%</span>
+        </div>
+        <div class="cq-ticker__meta">
+          <span>패킷 <b id="ticker-pps">0</b>/s</span>
+          <span>지연 <b id="ticker-lat">–</b></span>
+          <span>누적 <b id="ticker-total">0</b></span>
+        </div>
+      </section>
+      <section class="cq-pnl">
+        <div class="cq-pnl__head">
+          <span class="cq-eyebrow">누적 PnL</span>
+          <span class="cq-badge" id="hud-pnl-delta">+0.00%</span>
+        </div>
+        <div class="cq-pnl__value" id="hud-pnl">+₩0</div>
+        <canvas class="cq-spark" id="sparkline" aria-label="자산 곡선"></canvas>
+        <div class="cq-pnl__meta">
+          <span>EQUITY <b id="hud-equity">₩50,000,000</b></span>
+          <span>MDD <b id="hud-mdd" class="is-warn">0.00%</b></span>
+        </div>
+      </section>
 
-    <section class="cq-metrics" aria-label="핵심 지표">
-      <div class="cq-metric">
-        <span class="cq-metric__label">TPS</span>
-        <span class="cq-metric__value" id="hud-tps">0.0</span>
-        <span class="cq-metric__unit">ord/s</span>
-      </div>
-      <div class="cq-metric">
-        <span class="cq-metric__label">체결률</span>
-        <span class="cq-metric__value is-buy" id="hud-fill">0.0%</span>
-        <span class="cq-metric__unit">fills</span>
-      </div>
-      <div class="cq-metric">
-        <span class="cq-metric__label">거부율</span>
-        <span class="cq-metric__value is-sell" id="hud-reject">0.0%</span>
-        <span class="cq-metric__unit">rejects</span>
-      </div>
-      <div class="cq-metric cq-metric--meter">
-        <span class="cq-metric__label">리스크 부하</span>
-        <span class="cq-metric__value is-warn" id="hud-load">0%</span>
-        <span class="cq-meter"><i id="meter-load" style="width:0%"></i></span>
-      </div>
-      <div class="cq-metric cq-metric--meter">
-        <span class="cq-metric__label">변동성</span>
-        <span class="cq-metric__value is-core" id="hud-vol">0%</span>
-        <span class="cq-meter"><i id="meter-vol" class="is-core" style="width:0%"></i></span>
-      </div>
-      <div class="cq-metric">
-        <span class="cq-metric__label">기어 회전</span>
-        <span class="cq-metric__value is-core" id="hud-rpm">0</span>
-        <span class="cq-metric__unit">RPM</span>
-      </div>
-    </section>
+      <section class="cq-metrics" aria-label="핵심 지표">
+        <div class="cq-metric">
+          <span class="cq-metric__label">TPS</span>
+          <span class="cq-metric__value" id="hud-tps">0.0</span>
+          <span class="cq-metric__unit">ord/s</span>
+        </div>
+        <div class="cq-metric">
+          <span class="cq-metric__label">체결률</span>
+          <span class="cq-metric__value is-buy" id="hud-fill">0.0%</span>
+          <span class="cq-metric__unit">fills</span>
+        </div>
+        <div class="cq-metric">
+          <span class="cq-metric__label">거부율</span>
+          <span class="cq-metric__value is-sell" id="hud-reject">0.0%</span>
+          <span class="cq-metric__unit">rejects</span>
+        </div>
+        <div class="cq-metric cq-metric--meter">
+          <span class="cq-metric__label">리스크 부하</span>
+          <span class="cq-metric__value is-warn" id="hud-load">0%</span>
+          <span class="cq-meter"><i id="meter-load" style="width:0%"></i></span>
+        </div>
+        <div class="cq-metric cq-metric--meter">
+          <span class="cq-metric__label">변동성</span>
+          <span class="cq-metric__value is-core" id="hud-vol">0%</span>
+          <span class="cq-meter"><i id="meter-vol" class="is-core" style="width:0%"></i></span>
+        </div>
+        <div class="cq-metric">
+          <span class="cq-metric__label">기어 회전</span>
+          <span class="cq-metric__value is-core" id="hud-rpm">0</span>
+          <span class="cq-metric__unit">RPM</span>
+        </div>
+      </section>
 
-    <section class="cq-parts" aria-label="5대 부품 상태">
-      <div class="cq-section-head"><span>부품 상태</span><em>PIPELINE</em></div>
-      <button class="cq-part" type="button" data-part="hopper">
-        <i class="cq-part__dot" style="--accent:#38bdf8"></i>
-        <span class="cq-part__name">주문 호퍼</span>
-        <span class="cq-part__value" data-part-value="hopper">0/s</span>
-      </button>
-      <button class="cq-part" type="button" data-part="valve">
-        <i class="cq-part__dot" style="--accent:#f59e0b"></i>
-        <span class="cq-part__name">리스크 밸브</span>
-        <span class="cq-part__value" data-part-value="valve">0%</span>
-      </button>
-      <button class="cq-part" type="button" data-part="gear_core">
-        <i class="cq-part__dot" style="--accent:#a78bfa"></i>
-        <span class="cq-part__name">매칭 기어</span>
-        <span class="cq-part__value" data-part-value="gear_core">0</span>
-      </button>
-      <button class="cq-part" type="button" data-part="piston">
-        <i class="cq-part__dot" style="--accent:#10b981"></i>
-        <span class="cq-part__name">체결 피스톤</span>
-        <span class="cq-part__value" data-part-value="piston">0/s</span>
-      </button>
-      <button class="cq-part" type="button" data-part="flywheel">
-        <i class="cq-part__dot" style="--accent:#ef4444"></i>
-        <span class="cq-part__name">PnL 플라이휠</span>
-        <span class="cq-part__value" data-part-value="flywheel">₩0</span>
-      </button>
-    </section>
-
+      <section class="cq-parts" aria-label="5대 부품 상태">
+        <div class="cq-section-head"><span>부품 상태</span><em>PIPELINE</em></div>
+        <button class="cq-part" type="button" data-part="hopper">
+          <i class="cq-part__dot" style="--accent:#38bdf8"></i>
+          <span class="cq-part__name">주문 호퍼</span>
+          <span class="cq-part__value" data-part-value="hopper">0/s</span>
+        </button>
+        <button class="cq-part" type="button" data-part="valve">
+          <i class="cq-part__dot" style="--accent:#f59e0b"></i>
+          <span class="cq-part__name">리스크 밸브</span>
+          <span class="cq-part__value" data-part-value="valve">0%</span>
+        </button>
+        <button class="cq-part" type="button" data-part="gear_core">
+          <i class="cq-part__dot" style="--accent:#a78bfa"></i>
+          <span class="cq-part__name">매칭 기어</span>
+          <span class="cq-part__value" data-part-value="gear_core">0</span>
+        </button>
+        <button class="cq-part" type="button" data-part="piston">
+          <i class="cq-part__dot" style="--accent:#10b981"></i>
+          <span class="cq-part__name">체결 피스톤</span>
+          <span class="cq-part__value" data-part-value="piston">0/s</span>
+        </button>
+        <button class="cq-part" type="button" data-part="flywheel">
+          <i class="cq-part__dot" style="--accent:#ef4444"></i>
+          <span class="cq-part__name">PnL 플라이휠</span>
+          <span class="cq-part__value" data-part-value="flywheel">₩0</span>
+        </button>
+      </section>
+    </div>
     <div class="cq-actions">
       <button class="cq-act cq-act--buy" id="btn-buy" type="button">매수 주문 주입</button>
       <button class="cq-act cq-act--sell" id="btn-sell" type="button">매도 주문 주입</button>
@@ -1716,7 +2007,7 @@ em { font-style: normal; }
     <span class="cq-status__item cq-status__time" id="status-time">00:00</span>
     <span class="cq-status__spacer"></span>
     <span class="cq-status__item cq-status__hint">드래그 회전 · 휠 줌 · 부품 탭 선택</span>
-    <span class="cq-status__item cq-status__build" id="status-build">build 20261127T154927Z</span>
+    <span class="cq-status__item cq-status__build" id="status-build">build 20261127T174904Z</span>
   </footer>
 
   <div class="cq-modal" id="live-modal" hidden role="dialog" aria-modal="true" aria-labelledby="live-modal-title">
@@ -1745,6 +2036,78 @@ em { font-style: normal; }
   </div>
 
   <div class="cq-toast" id="toast" hidden role="status"></div>
+
+  <!-- 사용 설명서 (인앱 가이드) -->
+  <div class="cq-modal cq-guide" id="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="cq-modal__card cq-guide__card" tabindex="-1">
+      <header class="cq-guide__head">
+        <div class="cq-guide__title">
+          <span class="cq-guide__kicker">사용 설명서 · GUIDE</span>
+          <h2 id="guide-title">ChronoQuant 3D 읽는 법</h2>
+        </div>
+        <button class="cq-modal__x" id="guide-close" type="button" aria-label="설명서 닫기">✕</button>
+      </header>
+
+      <p class="cq-guide__lead">자동매매 주문이 <b>들어와서 · 걸러지고 · 체결되고 · 손익으로 쌓이는</b> 전 과정을 하나의 3D 기계로 보여줍니다. 화면의 움직임 하나하나가 실제 주문 흐름입니다.</p>
+
+      <section class="cq-guide__sec">
+        <h3><span class="cq-guide__num">1</span>이 화면은 무엇인가요</h3>
+        <p>주문이 <b>주문 호퍼 → 리스크 밸브 → 호가 매칭 → 체결 피스톤 → PnL 플라이휠</b> 순서로 흘러갑니다. 부품 위의 숫자는 지금 그 단계에서 실제로 벌어지고 있는 일이고, 기계가 빠르게 돌수록 시장이 바쁘다는 뜻입니다.</p>
+        <ul class="cq-guide__chips">
+          <li><b>안정장</b> 차분한 흐름</li>
+          <li><b>추세장</b> 한 방향 주문 우세</li>
+          <li><b>변동성</b> 출렁임 증가</li>
+          <li><b>급락</b> 리스크 밸브가 자주 잠김</li>
+        </ul>
+      </section>
+
+      <section class="cq-guide__sec">
+        <h3><span class="cq-guide__num">2</span>5개 부품의 역할</h3>
+        <dl class="cq-guide__parts">
+          <div><dt><i style="--accent:#38bdf8"></i>주문 호퍼 <em>HOPPER</em></dt><dd>초당 주문이 쏟아지는 입구. 값은 초당 유입 수(건/s).</dd></div>
+          <div><dt><i style="--accent:#f59e0b"></i>리스크 밸브 <em>VALVE</em></dt><dd>한도를 넘는 주문을 잘라내는 안전장치. 값은 리스크 부하·거부율.</dd></div>
+          <div><dt><i style="--accent:#a78bfa"></i>매칭 기어 <em>GEAR CORE</em></dt><dd>사려는 주문과 팔려는 주문을 맞물리는 심장. 값은 체결 처리량·회전수.</dd></div>
+          <div><dt><i style="--accent:#10b981"></i>체결 피스톤 <em>PISTON</em></dt><dd>실제로 거래가 성사되는 순간을 때리는 부품. 값은 체결률.</dd></div>
+          <div><dt><i style="--accent:#ef4444"></i>PnL 플라이휠 <em>FLYWHEEL</em></dt><dd>손익이 쌓여 회전하는 바퀴. 값은 누적 손익과 MDD.</dd></div>
+        </dl>
+      </section>
+
+      <section class="cq-guide__sec">
+        <h3><span class="cq-guide__num">3</span>LIVE 실시간 시세 · 커스텀 봇 연결</h3>
+        <p>상단 <b class="cq-guide__key">🔴 LIVE 실시간</b> 을 누르면 선택한 거래소의 공개 스트림에 붙어, 실제 가격·호가 패킷이 기계를 돌립니다.</p>
+        <ul class="cq-guide__list">
+          <li><b>거래소 스트림</b> — 옆의 소스 선택에서 Binance BTC/ETH/SOL 또는 Upbit KRW-BTC/ETH.</li>
+          <li><b>커스텀 봇</b> — 소스에서 <b>커스텀 봇 WS…</b> 를 고르면 주소 입력창이 열립니다. 집 PC의 자동매매 봇이 내보내는 <code>ws://</code> · <code>wss://</code> 주소를 넣고 <b>연결</b>. 형식은 <b>JSON 스펙 복사</b>로 그대로 받아 봇에 맞춰 쓰면 됩니다.</li>
+          <li>연결이 없으면 데모(SIM) 데이터로 계속 돌아갑니다. LIVE 를 다시 누르면 SIM 으로 복귀합니다.</li>
+        </ul>
+      </section>
+
+      <section class="cq-guide__sec">
+        <h3><span class="cq-guide__num">4</span>손으로 다루는 법</h3>
+        <ul class="cq-guide__list">
+          <li><b>한 손가락 드래그</b> — 기계를 돌려 봅니다(회전).</li>
+          <li><b>두 손가락 핀치</b> — 확대·축소. PC 는 마우스 휠.</li>
+          <li><b>부품 탭</b> — 그 부품만 비추고 역할·실시간 수치·수식을 오른쪽 인스펙터에 띄웁니다.</li>
+          <li><b>분해</b> 버튼이나 아래 분해 슬라이더 — 부품이 흩어져 구조가 보입니다. 0% 로 되돌리면 조립됩니다.</li>
+          <li><b>오토 투어</b> — 6개 부품을 차례로 짚어 주는 안내 모드. <b>⌖</b> 는 카메라 리셋.</li>
+          <li><b>매수 · 매도 주문 주입 / 스트레스 폭주</b> — 주문을 직접 밀어 넣어 반응을 봅니다.</li>
+        </ul>
+      </section>
+
+      <section class="cq-guide__sec cq-guide__sec--sound">
+        <h3><span class="cq-guide__num">5</span>소리가 안 들릴 때 (아이폰)</h3>
+        <ul class="cq-guide__list">
+          <li>소리는 <b>첫 터치에서 자동으로 켜집니다</b>(브라우저 정책). 위 <b>🔊</b> 버튼으로 직접 켜고 끌 수 있고, 상태는 <b>🔊 소리 켜짐 / 🔇 음소거</b> 로 표시됩니다.</li>
+          <li><b>아이폰 측면 무음 스위치</b>가 켜져 있으면 Web Audio 는 소리가 나지 않습니다. 스위치를 무음 해제로 두세요.</li>
+          <li>그래도 조용하면 볼륨을 올리고, 화면을 한 번 톡 눌러 준 뒤 다시 들어 보세요(백그라운드에서 돌아오면 잠시 잠길 수 있습니다).</li>
+        </ul>
+      </section>
+
+      <footer class="cq-guide__foot">
+        <button class="cq-btn cq-btn--primary" id="guide-ok" type="button">알겠어요</button>
+      </footer>
+    </div>
+  </div>
 
   <div class="cq-fatal" id="fatal" hidden role="alert">
     <b>3D 엔진을 초기화하지 못했습니다.</b>
@@ -3823,7 +4186,7 @@ em { font-style: normal; }
  *
  * [공개 API]
  *   const sound = new ChronoSoundEngine();
- *   sound.unlock()                              // 첫 클릭/터치에서 호출 (AudioContext resume)
+ *   sound.unlock()                              // 첫 클릭/터치 '핸들러 안에서 동기로' 호출 (iOS 잠금 해제)
  *   sound.setMuted(bool) / sound.isMuted() / sound.toggleMute()
  *   sound.setAmbientLevel(level)                // 0..1 (기계 회전음·공간 앰비언트 세기)
  *   sound.setAmbientState({ rpm, riskLoad, volatility })   // 상태 연동 앰비언트
@@ -3838,6 +4201,9 @@ em { font-style: normal; }
  *
  * [설계 메모]
  *   - AudioContext 는 unlock() 시점에 지연 생성한다(브라우저 자동재생 정책 대응).
+ *   - iOS Safari 는 컨텍스트 생성 → resume() → 1샘플 무음 버퍼 재생이 모두 '사용자 제스처와 같은
+ *     동기 실행 흐름' 안에 있어야 오디오가 풀린다. unlock() 이 세 가지를 한 번에 처리한다.
+ *     (타이머·프라미스 콜백에서 처음 호출하면 iOS 에서는 풀리지 않으므로 핸들러에서 직접 부른다.)
  *   - 모든 신호는 master gain → compressor → destination 으로 모여 클리핑을 막는다.
  *   - 모든 엔벨로프는 0 에서 시작해 지수 감쇠로 끝나므로 클릭/팝이 생기지 않는다.
  *   - 음원이 없는 상태(헤드리스 브라우저, 무음 기기)에서도 예외 없이 무동작한다.
@@ -3863,6 +4229,7 @@ em { font-style: normal; }
     this.ambientTarget = 0;
     this.state = { rpm: 0, riskLoad: 0, volatility: 0 };
     this.stats = { played: 0, ticks: 0, blocks: 0, chimes: 0, clicks: 0 };
+    this.audioUnlocked = false;
     this._unlockPromise = null;
     this._lastTickAt = 0;
     this._noiseBuffer = null;
@@ -3876,22 +4243,56 @@ em { font-style: normal; }
   };
 
   /* ---------------- 초기화 / 해제 ---------------- */
+  /* iOS Safari 잠금 해제용 1샘플 무음 버퍼.
+   * 소리가 나지 않는 버퍼를 '제스처 흐름 안에서' 재생하는 것이 iOS 오디오 잠금을 푸는 핵심이다.
+   * 실패해도 치명적이지 않으므로 조용히 넘긴다. */
+  ChronoSoundEngine.prototype._primeSilent = function () {
+    var ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      var buf = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (e) { /* noop */ }
+  };
+
+  ChronoSoundEngine.prototype.isRunning = function () {
+    return !!(this.ctx && this.ctx.state === 'running');
+  };
+
+  /* 첫 사용자 제스처 핸들러 안에서 '동기로' 호출해야 한다.
+   *   ① AudioContext 생성(아직 없으면)  ② 1샘플 무음 버퍼 재생  ③ resume()
+   * 셋을 모두 시도하고, 상태가 running 이 되면 audioUnlocked = true 로 표시한다. */
   ChronoSoundEngine.prototype.unlock = function () {
     var self = this;
     try {
       if (!this.ctx) this._build();
       if (!this.ctx) return Promise.resolve(false);
-      if (this.ctx.state === 'suspended' && this.ctx.resume) {
-        this._unlockPromise = this.ctx.resume().then(function () {
+
+      this._primeSilent();
+
+      var res = null;
+      try { if (this.ctx.resume) res = this.ctx.resume(); } catch (e) { res = null; }
+
+      var finish = function () {
+        try {
           self._applyMaster();
           self._startAmbient();
-          return true;
-        }).catch(function () { return false; });
+          /* 첫 잠금 해제 순간부터 기계 앰비언트가 들리도록 최소 레벨을 올린다. */
+          if (self.ambientTarget < 0.15) self.ambientTarget = 0.15;
+          self._applyAmbient();
+        } catch (e) { /* noop */ }
+        self.audioUnlocked = self.isRunning();
+        return self.audioUnlocked;
+      };
+
+      if (res && res.then) {
+        this._unlockPromise = res.then(finish).catch(finish);
         return this._unlockPromise;
       }
-      this._applyMaster();
-      this._startAmbient();
-      return Promise.resolve(true);
+      return Promise.resolve(finish());
     } catch (e) {
       this.lastError = String(e && e.message || e);
       return Promise.resolve(false);
@@ -3903,6 +4304,15 @@ em { font-style: normal; }
     if (!AC) { this.lastError = 'Web Audio API 를 사용할 수 없습니다.'; return; }
     var ctx = new AC();
     this.ctx = ctx;
+
+    /* iOS 는 백그라운드 전환·통화 등으로 컨텍스트를 'interrupted'/'suspended' 로 만든다.
+     * 상태가 바뀔 때마다 잠금 여부를 갱신해 두면 UI 가 정확한 소리 상태를 표시할 수 있다. */
+    try {
+      var self = this;
+      if (ctx.addEventListener) {
+        ctx.addEventListener('statechange', function () { self.audioUnlocked = self.isRunning(); });
+      } else { ctx.onstatechange = function () { self.audioUnlocked = self.isRunning(); }; }
+    } catch (e) { /* noop */ }
 
     // master → compressor → destination
     this.master = ctx.createGain();
@@ -4223,6 +4633,16 @@ em { font-style: normal; }
     return this;
   };
 
+  /* ---------------- 5. UI 확인음 (소리 켜기/끄기 피드백) ---------------- */
+  ChronoSoundEngine.prototype.playUiChime = function (on) {
+    if (!this._ok()) return this;
+    var up = on !== false;
+    var root = up ? 659.25 : 523.25;   // E5 / C5
+    this._blip({ type: 'sine', freq: root, decay: 0.18, gain: 0.085, attack: 0.008 });
+    this._blip({ type: 'sine', freq: root * (up ? 1.5 : 1.25), decay: 0.26, gain: 0.05, attack: 0.008, delay: 0.08 });
+    return this;
+  };
+
   /* ---------------- 호환 별칭 ---------------- */
   ChronoSoundEngine.prototype.triggerGearTick = function (i) { return this.playGearTick(i); };
   ChronoSoundEngine.prototype.triggerValveReject = function () { return this.playValveBlock(); };
@@ -4244,7 +4664,7 @@ em { font-style: normal; }
     return this;
   };
 
-  ChronoSoundEngine.VERSION = '1.0.0';
+  ChronoSoundEngine.VERSION = '1.1.0';
   ChronoSoundEngine.PART_TONE = PART_TONE;
 
   global.ChronoSoundEngine = ChronoSoundEngine;
@@ -6020,6 +6440,7 @@ em { font-style: normal; }
     const btnSell = $('#btn-sell');
     const btnBurst = $('#btn-burst');
     const btnSoundIcon = btnSound.querySelector('[data-icon]');
+    const btnSoundLabel = btnSound.querySelector('[data-label]');
 
     /* ---- live UI refs ---- */
     const tickerEl = $('#live-ticker');
@@ -6404,11 +6825,15 @@ em { font-style: normal; }
       let targetHalf;
       let gapCenter = vw / 2;
       if (aspect >= 1.2) {
-        const g = panelGap(vw);
-        targetHalf = halfW * (vw / g.gap) * 1.04;
-        gapCenter = g.center;
+        /* panelGap() 은 '덮는 패널이 하나도 없을 때' 숫자(vw)를 돌려준다.
+         * 숫자/객체 두 형태를 모두 받아 NaN 거리(=화면이 비는 문제)를 막는다. */
+        const g0 = panelGap(vw);
+        const g = (typeof g0 === 'number') ? { gap: g0, center: vw / 2 } : g0;
+        const gap = Math.max(120, g.gap || vw);
+        targetHalf = halfW * (vw / gap) * 1.04;
+        gapCenter = (typeof g.center === 'number' && isFinite(g.center)) ? g.center : vw / 2;
       } else {
-        targetHalf = halfW * 0.88;
+        targetHalf = halfW * 0.96;
       }
       const distance = clamp(targetHalf / (tanHalf * aspect), 4, 60);
       /* 비대칭 패널(모바일 가로)에서는 사용 가능한 구간의 중앙에 장면을 놓는다.
@@ -6661,28 +7086,76 @@ em { font-style: normal; }
     });
 
     /* -------------------------------------------------------------- sound */
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let soundHintShown = false;
+
+    function audioState() {
+      try { return sound ? sound.getState().state : 'none'; } catch (err) { return 'none'; }
+    }
+
+    /* iOS Safari 는 사용자 제스처(pointerdown/touchstart/click) 핸들러와 '같은 동기 흐름' 안에서
+     * AudioContext 생성 → resume() → 1샘플 무음 버퍼 재생이 모두 일어나야 오디오 잠금이 풀린다.
+     * 그래서 이 함수는 언제나 제스처 핸들러에서 직접, 다른 콜백을 거치지 않고 호출해야 한다.
+     * sound.unlock() 이 ③가지(생성·무음버퍼·resume)를 한 번에 처리한다. */
+    function onAudioReady() {
+      if (!sound) return;
+      if (audioState() !== 'running') return;
+      if (state.audioUnlocked) return;
+      state.audioUnlocked = true;
+      try { sound.setMuted(state.muted); } catch (err) { /* noop */ }
+      updateSoundUI();
+      if (IS_IOS && !state.muted && !soundHintShown) {
+        soundHintShown = true;
+        toast('🔊 사운드 ON — 아이폰 측면 무음 스위치가 켜져 있으면 소리가 나지 않아요');
+      }
+    }
+
     function unlockAudio() {
-      if (!sound || state.audioUnlocked) return;
-      try {
-        sound.unlock();
-        state.audioUnlocked = true;
-      } catch (err) { /* noop */ }
+      if (!sound) return;
+      let p = null;
+      try { p = sound.unlock(); } catch (err) { p = null; }
+      if (p && p.then) {
+        p.then(function (ok) { if (ok || audioState() === 'running') onAudioReady(); })
+          .catch(function () { if (audioState() === 'running') onAudioReady(); });
+      }
+      if (audioState() === 'running') onAudioReady();
     }
 
     function updateSoundUI() {
-      if (btnSoundIcon) btnSoundIcon.textContent = state.muted ? '🔇' : '🔊';
-      btnSound.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
-      btnSound.title = state.muted ? '사운드 켜기 (M)' : '사운드 끄기 (M)';
+      const on = !state.muted;
+      if (btnSoundIcon) btnSoundIcon.textContent = on ? '🔊' : '🔇';
+      if (btnSoundLabel) btnSoundLabel.textContent = on ? '소리 켜짐' : '음소거';
+      btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnSound.setAttribute('aria-label', on ? '소리 켜짐 — 누르면 음소거' : '음소거 — 누르면 소리 켜기');
+      btnSound.title = on ? '🔊 소리 켜짐 — 누르면 음소거 (M)' : '🔇 음소거 — 누르면 소리 켜기 (M)';
+      btnSound.classList.toggle('is-on', on);
     }
+
+    const SOUND_OFF_MSG = '🔇 음소거 — 소리를 껐습니다';
+    const SOUND_ON_MSG = '🔊 소리 켜짐';
+    const SOUND_ON_IOS_MSG = '🔊 소리 켜짐 — 아이폰 측면 무음 스위치가 켜져 있으면 들리지 않아요';
 
     function toggleSound() {
-      state.muted = !state.muted;
-      if (sound) { try { sound.setMuted(state.muted); } catch (err) { /* noop */ } }
+      /* 제스처 안에서 먼저 잠금을 풀어야 iOS 에서 토글 뒤 소리가 바로 난다. */
       unlockAudio();
+      state.muted = !state.muted;
+      if (sound) {
+        try { sound.setMuted(state.muted); } catch (err) { /* noop */ }
+        if (!state.muted) {
+          unlockAudio();
+          try { sound.playUiChime(true); } catch (err) { /* noop */ }
+        }
+      }
       updateSoundUI();
+      toast(state.muted ? SOUND_OFF_MSG : (IS_IOS ? SOUND_ON_IOS_MSG : SOUND_ON_MSG));
     }
 
+    /* 제스처마다 잠금을 재시도한다(한 번 실패해도 다음 터치에서 풀리도록).
+     * iOS Safari 는 pointerdown·touchstart·click 중 무엇이든 같은 효과가 있다. */
     document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('touchstart', unlockAudio, { passive: true });
+    document.addEventListener('click', unlockAudio, { passive: true });
     document.addEventListener('keydown', unlockAudio);
 
     /* --------------------------------------------------------------- tabs */
@@ -7233,6 +7706,46 @@ em { font-style: normal; }
     btnBurst.addEventListener('click', function () { unlockAudio(); sim.triggerBurst(); });
     $('#tour-close').addEventListener('click', function () { stopTour(true); });
 
+    /* ---------------------------------------------------------------- guide */
+    const guideModal = $('#guide-modal');
+    const btnGuide = $('#btn-guide');
+    const guideCloseBtn = $('#guide-close');
+    const guideOkBtn = $('#guide-ok');
+
+    function guideOpen() { return !!(guideModal && !guideModal.hidden); }
+
+    function openGuide() {
+      if (!guideModal) return;
+      if (liveModal && !liveModal.hidden) closeLiveModal();
+      guideModal.hidden = false;
+      document.body.classList.add('guide-open');
+      const card = guideModal.querySelector('.cq-guide__card');
+      if (card) {
+        card.scrollTop = 0;
+        /* 카드에 포커스를 두면 첫 화면에서 버튼 포커스 링이 보이지 않고, 스크린리더도 대화상자를 읽는다. */
+        try { card.focus({ preventScroll: true }); } catch (err) { /* noop */ }
+      }
+    }
+
+    function closeGuide() {
+      if (!guideModal) return;
+      guideModal.hidden = true;
+      document.body.classList.remove('guide-open');
+      if (btnGuide) { try { btnGuide.focus({ preventScroll: true }); } catch (err) { /* noop */ } }
+    }
+
+    if (btnGuide) {
+      btnGuide.addEventListener('click', function () {
+        unlockAudio();
+        if (guideOpen()) closeGuide(); else openGuide();
+      });
+    }
+    if (guideModal) {
+      guideModal.addEventListener('click', function (e) { if (e.target === guideModal) closeGuide(); });
+    }
+    if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+    if (guideOkBtn) guideOkBtn.addEventListener('click', closeGuide);
+
     /* ------------------------------------------------------- live controls */
     function copyText(text) {
       if (!text) return false;
@@ -7355,11 +7868,18 @@ em { font-style: normal; }
         case 't': case 'T': toggleTour(); break;
         case 'r': case 'R': defaultView(); break;
         case 'm': case 'M': toggleSound(); break;
+        case '?': case '/':
+          if (guideOpen()) closeGuide(); else openGuide();
+          break;
+        case 'h': case 'H':
+          if (guideOpen()) closeGuide(); else openGuide();
+          break;
         case 'l': case 'L':
           if (sim.isLive()) exitToSim('SIM 모드로 복귀했습니다.');
           else connectLive(liveState.source);
           break;
         case 'Escape':
+          if (guideOpen()) { closeGuide(); break; }
           if (liveModal && !liveModal.hidden) closeLiveModal();
           break;
         case '1': setPreset('calm'); break;
@@ -7409,6 +7929,10 @@ em { font-style: normal; }
         },
         togglePlay: togglePlay,
         setTab: setTab,
+        openGuide: openGuide,
+        closeGuide: closeGuide,
+        isGuideOpen: guideOpen,
+        toggleSound: toggleSound,
         connectLive: connectLive,
         disconnectLive: exitToSim,
         setLiveSource: function (id) {

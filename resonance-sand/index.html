@@ -144,14 +144,36 @@ body{
 .seg-btn.is-on{background:rgba(255,255,255,.10);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
 
 .palettes{display:flex;align-items:center;gap:11px;padding-left:4px;flex:0 0 auto}
+/* 44px 터치 타깃 + 26px 색 원판 (히트 영역과 보이는 크기를 분리) */
 .swatch{
-  width:19px;height:19px;border-radius:50%;border:0;padding:0;cursor:pointer;
-  position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
-  transition:transform .18s ease,outline-color .18s ease;
-  outline:1px solid transparent;outline-offset:3px;
+  width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  position:relative;background:transparent;display:grid;place-items:center;
+  transition:transform .18s ease;
 }
-.swatch:hover{transform:scale(1.08)}
-.swatch.is-on{outline-color:rgba(255,255,255,.85)}
+.swatch::before{
+  content:"";width:26px;height:26px;border-radius:50%;
+  background:var(--swatch,#fff);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+  transition:transform .18s ease;
+}
+.swatch:hover::before{transform:scale(1.1)}
+.swatch.is-on::after{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.85);
+}
+@media (max-width:820px) and (orientation: portrait), (max-width:560px){
+  .swatch{width:44px;height:44px}
+  .swatch::before{width:30px;height:30px}
+  .swatch::after{inset:1px}
+  .seg-btn{min-width:44px}
+  .palettes{gap:4px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .swatch{width:44px;height:44px}
+  .swatch::before{width:24px;height:24px}
+  .swatch::after{inset:2px}
+  .seg-btn{min-width:44px}
+}
 
 .btn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -209,6 +231,54 @@ input[type=range]::-moz-range-thumb{
 .ticks i.deg{height:5px;background:rgba(255,255,255,.34)}
 .ticks i.on{height:7px;background:#fff;box-shadow:0 0 8px var(--accent)}
 
+/* ------------------------------------------------------------- guide --- */
+.btn-help{width:31px;padding:0;font-size:13px;font-weight:700;color:var(--accent);
+  border-color:rgba(255,201,120,.34);background:rgba(255,201,120,.1);}
+.btn-help:hover{background:rgba(255,201,120,.18);border-color:rgba(255,201,120,.6);color:#fff}
+.btn.primary{border-color:rgba(255,201,120,.55);background:linear-gradient(135deg,rgba(255,201,120,.92),rgba(255,168,80,.92));
+  color:#241505;font-weight:700;height:38px;padding:0 20px}
+.btn.primary:hover{filter:brightness(1.06)}
+
+.guide{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:14px;
+  background:rgba(5,3,2,.72);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);}
+.guide.is-on{display:grid}
+.guide-card{width:min(600px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:none;
+  border-radius:20px;border:1px solid rgba(255,201,120,.24);
+  background:linear-gradient(160deg,rgba(34,27,22,.985),rgba(13,10,9,.99));
+  box-shadow:0 30px 80px rgba(0,0,0,.72);animation:guideIn .22s ease;}
+@keyframes guideIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.guide-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:10px;
+  padding:15px 18px 12px;border-bottom:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(40,32,26,.99),rgba(22,17,14,.96));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.guide-head h2{margin:3px 0 0;font-size:17px;font-weight:600;letter-spacing:.01em;color:#fff}
+.guide-kicker{font-size:9px;letter-spacing:.22em;color:var(--accent);font-weight:700}
+.guide-x{margin-left:auto;width:28px;height:28px;border-radius:8px;border:0;background:transparent;
+  color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit}
+.guide-x:hover{background:rgba(255,255,255,.07);color:#fff}
+.guide-lead{margin:0;padding:13px 18px;font-size:12px;line-height:1.72;color:var(--muted);
+  background:rgba(0,0,0,.24);border-bottom:1px solid rgba(255,255,255,.06)}
+.guide-lead b{color:#fff;font-weight:600}
+.guide-sec{padding:14px 18px 2px;border-top:1px solid rgba(255,255,255,.06)}
+.guide-sec:nth-of-type(1){border-top:0}
+.guide-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:12.5px;font-weight:600;color:#fff}
+.guide-num{display:grid;place-items:center;flex:0 0 auto;width:19px;height:19px;border-radius:6px;
+  font-size:10px;font-weight:800;color:#2a1a06;background:linear-gradient(135deg,#ffe0ad,var(--accent));}
+.guide-sec p{font-size:11.5px;line-height:1.72;color:var(--muted)}
+.guide-sec p b{color:#fff;font-weight:600}
+.guide-list{display:flex;flex-direction:column;gap:5px;list-style:none;margin:0;padding:0}
+.guide-list li{position:relative;padding-left:11px;font-size:11.5px;line-height:1.7;color:var(--muted)}
+.guide-list li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;
+  background:rgba(255,201,120,.8)}
+.guide-list b{color:#fff;font-weight:600}
+.guide-sec--sound{background:linear-gradient(180deg,rgba(255,201,120,.06),transparent 72%)}
+.guide-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;margin-top:13px;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(16,12,10,.6),rgba(9,7,6,.98));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+body.guide-open .hint,body.guide-open .toast{opacity:0}
+
 /* --------------------------------------------------------------- misc --- */
 .hint{
   position:absolute;left:50%;top:76px;transform:translateX(-50%);
@@ -243,15 +313,17 @@ body.clean .hint,
 body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
 
 /* ------------------------------------------------------------- mobile --- */
-@media (max-width:820px){
-  .topbar{padding:16px 16px}
-  .brand{gap:10px}
+@media (max-width:820px) and (orientation: portrait), (max-width:560px){
+  .topbar{padding:calc(14px + env(safe-area-inset-top,0px)) 14px 0}
+  .brand{gap:9px}
   .mark{width:22px;height:22px}
   .mark::before{inset:5px}
-  .brand-txt h1{font-size:10.5px;letter-spacing:.3em;margin-bottom:3px}
-  .brand-txt p{font-size:9px;letter-spacing:.13em}
+  .brand-txt h1{font-size:10.5px;letter-spacing:.22em;margin-bottom:3px}
+  .brand-txt p{font-size:9px;letter-spacing:.1em}
   .top-actions{gap:5px}
-  .btn.ghost{height:29px;font-size:11px;padding:0 10px}
+  /* 터치 타깃 44px */
+  .btn.ghost{height:44px;font-size:11.5px;padding:0 12px;min-width:44px}
+  .btn-help{width:44px;padding:0}
 
   .readout{
     left:16px;right:16px;top:64px;width:auto;padding:12px 14px 11px;
@@ -279,19 +351,88 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
   .seg{padding:2px}
   .seg-btn{font-size:11.5px;padding:6px 12px}
   .palettes{gap:9px;padding-left:2px}
-  .swatch{width:17px;height:17px}
-  .actions{margin-left:auto;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .btn{height:32px;font-size:11.5px;padding:0 11px;gap:5px}
-  .btn svg{width:13px;height:13px}
+  /* 액션 4개를 2×2 로 정렬해 한 줄 넘침/줄바꿈 지저분함을 없앤다 */
+  .actions{
+    margin-left:0;width:100%;
+    display:grid;grid-template-columns:1fr 1fr;gap:7px;
+  }
+  .actions .btn{width:100%}
+  .hint{display:none}
+  .btn{height:44px;font-size:12px;padding:0 14px;gap:6px;min-width:44px}
+  .btn svg{width:14px;height:14px}
+  .btn-help{width:44px;padding:0}
+  .seg{padding:3px}
+  .seg-btn{font-size:12px;padding:10px 14px;min-height:44px}
+  input[type=range]{height:28px}
   .sliders{grid-template-columns:1fr;gap:9px}
   .hint{top:158px;font-size:10px;white-space:normal;text-align:center;width:86vw;line-height:1.6}
   .toast{bottom:196px;font-size:11px;padding:10px 14px}
+  .guide{padding:10px}
+  .guide-card{max-height:calc(100dvh - 20px)}
+  .guide-head{padding:12px 14px 10px}
+  .guide-head h2{font-size:15px}
+  .guide-lead{padding:11px 14px;font-size:11.5px}
+  .guide-sec{padding:12px 14px 2px}
+  .guide-sec h3{font-size:12px}
+  .guide-sec p,.guide-list li{font-size:11px}
+  .guide-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .guide-foot .btn{flex:1 1 auto;height:40px}
 }
 
-@media (max-width:390px){
-  .brand-txt h1{letter-spacing:.24em}
-  .btn{padding:0 9px;font-size:11px}
-  .seg-btn{padding:6px 10px}
+@media (max-width:430px){
+  /* 폰 폭: 부제를 접어 상단 버튼 4개가 44px 로 한 줄에 들어가게 한다 */
+  .brand-txt p{display:none}
+  .brand-txt h1{letter-spacing:.15em;font-size:10px}
+  .brand{gap:8px}
+  .top-actions{gap:4px}
+  .btn.ghost{padding:0 10px;font-size:11px}
+  .btn-help{width:40px}
+}
+@media (max-width:360px){
+  .brand-txt{display:none}
+}
+
+/* ---------------------------------------------- 가로 폰(짧은 높이) compact --- */
+@media (max-height:560px) and (orientation:landscape){
+  .topbar{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0}
+  .brand-txt p{display:none}
+  .brand-txt h1{font-size:10px;letter-spacing:.26em}
+  .btn.ghost{height:44px;font-size:11.5px;padding:0 12px;min-width:44px}
+  .btn-help{width:44px;padding:0}
+
+  .readout{
+    left:14px;top:calc(58px + env(safe-area-inset-top,0px));width:190px;padding:11px 13px 10px;
+    border-radius:13px;
+  }
+  .ro-kicker{font-size:8px;letter-spacing:.16em}
+  .ro-mode{font-size:22px;margin:4px 0 3px}
+  .ro-meta{font-size:10px;gap:6px}
+  .ro-tags{margin-top:7px;gap:4px}
+  .ro-tags .tag{font-size:8px;padding:2px 6px}
+
+  .dock{
+    width:min(720px,calc(100vw - 226px));left:14px;right:auto;transform:none;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    padding:9px 12px 9px;border-radius:16px;
+  }
+  .dock-row{gap:8px}
+  .dock-row + .dock-row{margin-top:8px}
+  .seg{padding:2px}
+  .seg-btn{font-size:11px;padding:10px 11px;min-height:44px}
+  .palettes{gap:8px}
+  .btn{height:44px;font-size:11.5px;padding:0 11px;gap:5px;min-width:44px}
+  .btn svg{width:13px;height:13px}
+  .sliders{grid-template-columns:1fr 1fr;gap:16px}
+  .sl-top{margin-bottom:1px}
+  .sl-top span{font-size:8px;letter-spacing:.14em}
+  .sl-top b{font-size:10px}
+  input[type=range]{height:24px}
+  .ticks{display:none}
+  .hint{display:none}
+  .toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+  .formula-card{max-height:56vh;overflow:auto}
+  .guide{padding:8px}
+  .guide-card{max-height:calc(100dvh - 16px)}
 }
 
 </style>
@@ -312,8 +453,9 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
       </div>
       <div class="top-actions">
         <button id="btnFormula" class="btn ghost" aria-pressed="false">수식</button>
-        <button id="btnSound" class="btn ghost is-on" aria-pressed="true">소리</button>
+        <button id="btnSound" class="btn ghost is-on" aria-pressed="true" aria-label="소리 켜짐 — 누르면 음소거" title="🔊 소리 켜짐">소리</button>
         <button id="btnClean" class="btn ghost">감상</button>
+        <button id="btnGuide" class="btn ghost btn-help" aria-haspopup="dialog" aria-controls="guide" aria-expanded="false" title="사용 설명서">?</button>
       </div>
     </header>
 
@@ -380,6 +522,68 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
   <div class="hint" id="hint">판을 드래그하면 주파수가 흐릅니다 · 세로로 끌면 진동 세기 · 탭하면 모래가 뿌려집니다</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <button class="clean-exit" id="btnCleanExit" aria-label="조작 패널 표시">패널</button>
+
+  <!-- 인앱 설명서 -->
+  <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-card" id="guideCard" tabindex="-1">
+      <header class="guide-head">
+        <div>
+          <div class="guide-kicker">사용 설명서 · GUIDE</div>
+          <h2 id="guideTitle">Resonance Sand 사용법</h2>
+        </div>
+        <button class="guide-x" id="guideClose" aria-label="설명서 닫기">✕</button>
+      </header>
+
+      <p class="guide-lead">모래판 위에 소리를 붓는 실험입니다. 소리가 판을 떨면 <b>떨림이 0인 선(마디선)</b>에만 모래가 정체되고, 그 선이 하나의 문양으로 나타납니다. 이 현상을 발견한 사람의 이름을 따 <b>클라드니 도형(Chladni figure)</b>이라 부릅니다.</p>
+
+      <section class="guide-sec">
+        <h3><span class="guide-num">1</span>왜 이런 무늬가 생기나요</h3>
+        <p>판이 특정 주파수로 진동하면 <b>가만히 있는 마디선</b>과 <b>많이 떨리는 배</b>가 번갈아 생깁니다. 모래는 떨림이 큰 곳에서 튕겨 나가 마디선에 쌓이므로, 눈에 보이는 선은 “이 주파수의 형태”입니다. 주파수를 바꾸면 판의 모양이 달라지듯 문양도 통째로 바뀝니다.</p>
+      </section>
+
+      <section class="guide-sec">
+        <h3><span class="guide-num">2</span>판 다루기</h3>
+        <ul class="guide-list">
+          <li><b>가로로 드래그</b> — 주파수(공명 모드)를 넘깁니다. 모드 경계에서 문양이 새로 짜입니다.</li>
+          <li><b>세로로 드래그</b> — 진동 세기(Amplitude). 약하면 흐릿하고, 세게 하면 선이 더 물습니다.</li>
+          <li><b>칙 누르기(탭)</b> — 그 자리에 모래 한 줌을 뿌리고 파동을 보냅니다.</li>
+          <li><b>모래</b> 버튼 — 판 전체에 모래를 다시 피웁니다. 문양이 지워졌을 때.</li>
+        </ul>
+      </section>
+
+      <section class="guide-sec">
+        <h3><span class="guide-num">3</span>🎤 마이크로 공명 시키기</h3>
+        <ul class="guide-list">
+          <li><b>마이크</b> 를 누르고 허락하면, 주변 소리를 듣고 가장 가까운 공명 모드로 판을 옮깁니다.</li>
+          <li><b>휘파람</b>·<b>목소리</b>·<b>타악기 소리</b>를 내면 높낮이에 따라 문양이 따라잡니다. 같은 음을 조금만 유지해 보세요.</li>
+          <li>마이크가 막혔다면 버튼을 다시 눌러 끄고, 슬라이더·드래그로 조작하면 됩니다(화면이 멈추지 않습니다).</li>
+        </ul>
+      </section>
+
+      <section class="guide-sec">
+        <h3><span class="guide-num">4</span>판 · 스윕 · 저장</h3>
+        <ul class="guide-list">
+          <li><b>정사각 / 원형</b> — 판을 바꿉니다. 정사각판 36모드, 원형판 28모드.</li>
+          <li><b>자동 스윕</b> — 모드를 스스로 오가며 문양이 바뀌는 것을 보여줍니다(감상용).</li>
+          <li><b>팔레트</b> 4종 — 모래의 빛깔을 바꿉니다.</li>
+          <li><b>저장</b> — 지금 화면을 PNG 이미지로 내려받습니다. <b>감상</b> 은 조작 패널을 무시하고 그림만 보는 모드입니다.</li>
+        </ul>
+      </section>
+
+      <section class="guide-sec guide-sec--sound">
+        <h3><span class="guide-num">5</span>소리가 안 들릴 때 (아이폰)</h3>
+        <ul class="guide-list">
+          <li>소리는 <b>첫 터치에서 자동으로 켜집니다</b>. 위 <b>소리</b> 버튼이 켜져 있으면(강조 색) 발진 중입니다.</li>
+          <li><b>아이폰 측면 무음 스위치</b>가 켜져 있으면 Web Audio 는 들리지 않습니다. 스위치를 무음 해제로 두세요.</li>
+          <li>화면을 한 번 톡 누른 뒤 다시 들어 보세요. 다른 앱을 쓰다 돌아오면 소리가 잠길 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <footer class="guide-foot">
+        <button class="btn primary" id="guideOk">알겠어요</button>
+      </footer>
+    </div>
+  </div>
 </div>
 <script>
 /* ===========================================================================
@@ -929,7 +1133,10 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
     var dock = $('#dock');
     var dockTop = dock ? dock.getBoundingClientRect().top : vh - 180;
     var topPad = window.innerWidth < 760 ? 140 : 112;
-    var availH = Math.max(220, dockTop - topPad - 26);
+    /* 가로로 눕힌 폰(짧은 높이)은 위 여백을 줄여 판을 조금이라도 크게 보여 준다 */
+    if (vh <= 560) topPad = 60;
+    /* 짧은 화면에서 220 하한을 그대로 쓰면 판이 도크 아래로 삐져나온다. 화면 높이로 한 번 더 조인다. */
+    var availH = Math.max(120, Math.min(dockTop - topPad - 26, vh - topPad - 16));
     var availW = vw - (window.innerWidth < 760 ? 48 : 560);
     if (availW < 220) availW = vw - 60;
 
@@ -1117,12 +1324,59 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
      ====================================================================== */
   var ac = null, master = null, osc = [], tremNode = null;
   var soundWanted = true;
+  var audioUnlocked = false;
+  var soundHintShown = false;
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* iOS Safari 잠금 해제용 1샘플 무음 버퍼.
+   * 사용자 제스처와 '같은 동기 흐름' 안에서 재생해야 오디오 잠금이 풀린다. */
+  function primeSilent() {
+    if (!ac) return;
+    try {
+      var b = ac.createBuffer(1, 1, 22050);
+      var s = ac.createBufferSource();
+      s.buffer = b;
+      s.connect(ac.destination);
+      s.start(0);
+    } catch (e) { /* noop */ }
+  }
+
+  /* 첫 터치/클릭 핸들러 안에서 '동기로' 호출한다.
+   *  ① AudioContext 생성  ② 1샘플 무음 버퍼 재생  ③ resume()  → 셋을 한 번에. */
+  function unlockAudio() {
+    ensureAudio();
+    if (!ac) return;
+    primeSilent();
+    try {
+      if (ac.resume) { var p = ac.resume(); if (p && p.catch) p.catch(function () { }); }
+    } catch (e) { /* noop */ }
+    syncAudioState();
+  }
+
+  function syncAudioState() {
+    var running = !!(ac && ac.state === 'running');
+    if (running && !audioUnlocked) {
+      audioUnlocked = true;
+      applyVolume(0.05);
+      if (IS_IOS && !soundHintShown && S.sound) {
+        soundHintShown = true;
+        showToast('🔊 사운드 ON — 아이폰 측면 무음 스위치가 켜져 있으면 소리가 나지 않아요', 5200);
+      }
+    } else if (!running) {
+      audioUnlocked = false;
+    }
+  }
 
   function ensureAudio() {
     if (!ac) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       try { ac = new Ctx(); } catch (e) { return; }
+      try {
+        if (ac.addEventListener) ac.addEventListener('statechange', syncAudioState);
+        else ac.onstatechange = syncAudioState;
+      } catch (e) { /* noop */ }
       master = ac.createGain();
       master.gain.value = 0;
       var filter = ac.createBiquadFilter();
@@ -1159,15 +1413,40 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
       tremNode.connect(master);
       master.connect(ac.destination);
       updateAudio(true);
-      applyVolume(0.4);
+      applyVolume(0.05);
     }
-    if (ac.state === 'suspended') { ac.resume().catch(function () { }); }
+    if (ac.state === 'suspended' || ac.state === 'interrupted') {
+      try { var r = ac.resume(); if (r && r.catch) r.catch(function () { }); } catch (e) { }
+    }
+    primeSilent();
+    syncAudioState();
   }
 
   function applyVolume(tc) {
     if (!ac || !master) return;
-    var target = (S.sound && soundWanted) ? 0.085 * (0.35 + 0.65 * S.amp) : 0;
-    master.gain.setTargetAtTime(target, ac.currentTime, tc || 0.09);
+    /* 아이폰 내장 스피커에서도 들리도록 기준 레벨을 넉넉히 둔다(진동 세기에 따라 가감). */
+    var target = (S.sound && soundWanted) ? 0.12 * (0.35 + 0.65 * S.amp) : 0;
+    try { master.gain.setTargetAtTime(target, ac.currentTime, tc || 0.09); } catch (e) { }
+  }
+
+  /* 소리를 켜고 끌 때 바로 들리는 확인음 — 오디오가 살아 있는지 귀로 확인된다. */
+  function confirmChime(up) {
+    if (!ac || !master) return;
+    try {
+      var t = ac.currentTime;
+      var f = modeHz(currentMode(), S.plate);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * (up ? 1.5 : 0.75), t + 0.2);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      o.connect(g);
+      g.connect(master);
+      o.start(t);
+      o.stop(t + 0.36);
+    } catch (e) { /* noop */ }
   }
 
   function updateAudio(immediate) {
@@ -1440,12 +1719,24 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
   }
 
   function toggleSound() {
+    /* 제스처 안에서 먼저 잠금을 풀어야 iOS 에서 토글 뒤 소리가 바로 난다. */
+    unlockAudio();
     S.sound = !S.sound;
     el.btnSound.classList.toggle('is-on', S.sound);
     el.btnSound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    el.btnSound.setAttribute('aria-label', S.sound ? '소리 켜짐 — 누르면 음소거' : '소리 꺼짐 — 누르면 소리 켜기');
+    el.btnSound.title = S.sound ? '🔊 소리 켜짐' : '🔇 음소거';
     ensureAudio();
     applyVolume(0.06);
-    showToast(S.sound ? '소리를 켰습니다' : '소리를 껐습니다', 1600);
+    if (S.sound) {
+      unlockAudio();
+      confirmChime(true);
+      showToast(IS_IOS
+        ? '🔊 소리 켜짐 — 아이폰 측면 무음 스위치가 켜져 있으면 들리지 않아요'
+        : '🔊 소리 켜짐', 3200);
+    } else {
+      showToast('🔇 음소거 — 소리를 껐습니다', 1600);
+    }
   }
 
   function toggleClean() {
@@ -1493,7 +1784,7 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
       b.title = p.name;
       b.setAttribute('aria-label', p.name + ' 팔레트');
       b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-      b.style.background = 'linear-gradient(135deg,' + p.tints[0] + ' 0%,' + p.tints[1] + ' 55%,' + p.tints[2] + ' 100%)';
+      b.style.setProperty('--swatch', 'linear-gradient(135deg,' + p.tints[0] + ' 0%,' + p.tints[1] + ' 55%,' + p.tints[2] + ' 100%)');
       (function (idx) {
         b.addEventListener('click', function () { ensureAudio(); applyPalette(idx); });
       })(i);
@@ -1543,13 +1834,52 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
     el.btnFormula.classList.toggle('is-on', on);
     el.btnFormula.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  el.btnSound.addEventListener('click', function () { ensureAudio(); toggleSound(); });
+  el.btnSound.addEventListener('click', function () { unlockAudio(); toggleSound(); });
   el.btnClean.addEventListener('click', function () { toggleClean(); });
   el.btnCleanExit.addEventListener('click', function () { toggleClean(); });
 
+  /* ------------------------------ in-app guide -------------------------- */
+  var guideEl = document.getElementById('guide');
+  var btnGuide = document.getElementById('btnGuide');
+  var guideCard = document.getElementById('guideCard');
+
+  function guideOpen() { return !!(guideEl && guideEl.classList.contains('is-on')); }
+
+  function openGuide() {
+    if (!guideEl) return;
+    guideEl.classList.add('is-on');
+    document.body.classList.add('guide-open');
+    if (guideCard) {
+      guideCard.scrollTop = 0;
+      try { guideCard.focus({ preventScroll: true }); } catch (e) { }
+    }
+    if (btnGuide) btnGuide.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeGuide() {
+    if (!guideEl) return;
+    guideEl.classList.remove('is-on');
+    document.body.classList.remove('guide-open');
+    if (btnGuide) { btnGuide.setAttribute('aria-expanded', 'false'); try { btnGuide.focus({ preventScroll: true }); } catch (e) { } }
+  }
+
+  if (btnGuide) {
+    btnGuide.setAttribute('aria-expanded', 'false');
+    btnGuide.addEventListener('click', function () { unlockAudio(); if (guideOpen()) closeGuide(); else openGuide(); });
+  }
+  if (guideEl) {
+    guideEl.addEventListener('click', function (e) { if (e.target === guideEl) closeGuide(); });
+    var gx = document.getElementById('guideClose');
+    var gok = document.getElementById('guideOk');
+    if (gx) gx.addEventListener('click', closeGuide);
+    if (gok) gok.addEventListener('click', closeGuide);
+  }
+
   document.addEventListener('keydown', function (e) {
     var k = e.key;
-    if (k === 'Escape' && S.clean) { toggleClean(); return; }
+    if (k === 'Escape') { if (guideOpen()) { closeGuide(); return; } if (S.clean) { toggleClean(); return; } }
+    if (k === '?' || k === '/') { if (guideOpen()) closeGuide(); else openGuide(); e.preventDefault(); return; }
+    if (guideOpen()) return;
     if (k === 'ArrowRight') { setMode(S.idx + 1); e.preventDefault(); }
     else if (k === 'ArrowLeft') { setMode(S.idx - 1); e.preventDefault(); }
     else if (k === 'ArrowUp') { setAmp(S.amp + 0.05); e.preventDefault(); }
@@ -1606,7 +1936,7 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
   }
 
   function pointerDown(e) {
-    ensureAudio();
+    unlockAudio();
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     if (drag) return;
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
@@ -1729,11 +2059,17 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
       syncSliders();
     });
 
-    /* first gesture unlocks audio on browsers with autoplay protection */
-    window.addEventListener('pointerdown', function once() {
-      ensureAudio();
-      window.removeEventListener('pointerdown', once);
-    }, { once: true });
+    /* 첫 프레임 뒤 레이아웃(도크 높이·폰트)이 확정되면 판 배치를 한 번 더 맞춘다. */
+    setTimeout(function () { layoutPlate(); }, 80);
+    setTimeout(function () { layoutPlate(); }, 420);
+
+    /* 첫 제스처에서 오디오 잠금 해제 — iOS Safari 는 이 핸들러의 '동기 흐름' 안에서만 풀린다.
+     * 한 번 실패해도 다음 터치에서 다시 시도하도록 once 를 걸지 않는다(잠금 상태일 때만 비용이 있다). */
+    ['pointerdown', 'touchstart', 'click'].forEach(function (ev) {
+      window.addEventListener(ev, function () {
+        if (!audioUnlocked) unlockAudio();
+      }, { passive: true });
+    });
 
     el.hint.classList.add('is-on');
     setTimeout(function () { el.hint.classList.remove('is-on'); }, 6200);
@@ -1755,7 +2091,10 @@ body.clean .toast{opacity:0;pointer-events:none;transition:opacity .5s ease}
         modeCount: S.plate === 'square' ? SQR.length : CIR.length,
         hz: Math.round(modeHz(currentMode(), S.plate)),
         sound: S.sound, mic: S.mic, sweep: S.sweep, clean: S.clean,
-        half: half, cx: cx, cy: cy, dpr: dpr
+        half: half, cx: cx, cy: cy, dpr: dpr,
+        audio: ac ? ac.state : 'none', audioUnlocked: audioUnlocked,
+        masterGain: master ? master.gain.value : null,
+        guideOpen: guideOpen()
       };
     },
     setPlate: function (p) { setPlate(p); },

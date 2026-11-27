@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
-<meta name="description" content="Pickle Lab — WebGL2, Web Audio, 캔버스로 만든 인터랙티브 웹 아케이드 3종.">
+<meta name="description" content="Pickle Lab — WebGL2, Web Audio, 캔버스로 만든 인터랙티브 웹 아케이드 4종.">
 <meta property="og:title" content="Pickle Lab · Web Arcade">
 <meta property="og:description" content="Interactive Web Labs &amp; Games built with Pickle">
 <title>Pickle Lab · Web Arcade</title>
@@ -63,7 +63,7 @@
     -webkit-mask-image:radial-gradient(circle at 50% 26%, #000 0%, transparent 76%);
     z-index:0;
   }
-  .wrap{position:relative;z-index:1;width:100%;max-width:1060px}
+  .wrap{position:relative;z-index:1;width:100%;max-width:1200px}
 
   /* ── header ── */
   header{text-align:center;margin-bottom:44px}
@@ -103,10 +103,18 @@
   .grid{
     display:grid;
     grid-template-columns:1fr;
-    gap:16px;
+    gap:14px;
   }
-  @media (min-width:760px){
-    .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+  /* 모바일 1열 → 태블릿 2열 → 데스크톱 4열(2×2 도 같은 4열 그리드의 한 줄) */
+  @media (min-width:600px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  }
+  @media (min-width:1080px){
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  }
+  @media (max-width:600px){
+    .card{padding:18px 16px 16px}
+    .go{min-height:48px}
   }
 
   .card{
@@ -195,6 +203,8 @@
           --accent-strong:linear-gradient(100deg,#ffd493,#f7b455)}
   .c-sunset{--accent:#ff8a63;--accent-soft:rgba(255,138,99,.11);--accent-line:linear-gradient(90deg,rgba(255,138,99,.95),rgba(255,138,99,0));
           --accent-strong:linear-gradient(100deg,#ffa07d,#f3805c)}
+  .c-crimson{--accent:#ff6178;--accent-soft:rgba(255,97,120,.12);--accent-line:linear-gradient(90deg,rgba(255,97,120,.95),rgba(255,97,120,0));
+          --accent-strong:linear-gradient(100deg,#ff8a9a,#e4324a)}
 
   /* ── footer ── */
   footer{
@@ -216,7 +226,7 @@
   <header>
     <div class="mark"><span class="dot"></span>Pickle Lab</div>
     <h1>Web <span class="grad">Arcade</span></h1>
-    <p class="lede">브라우저에서 바로 도는 인터랙티브 실험 3종. 설치도, 로그인도 필요 없습니다.</p>
+    <p class="lede">브라우저에서 바로 도는 인터랙티브 실험 4종. 설치도, 로그인도 필요 없습니다.</p>
   </header>
 
   <main class="grid">
@@ -266,11 +276,26 @@
       <a class="go" href="city-racing/">바로 실행 <span class="arrow">→</span></a>
     </article>
 
+    <article class="card c-crimson">
+      <div class="top">
+        <div class="glyph" aria-hidden="true">⚔</div>
+        <div class="num">04</div>
+      </div>
+      <h2>Crimson Blade<small>Action RPG</small></h2>
+      <p class="desc">어둠이 깔린 투기장에서 검을 휘두르는 탑다운 액션 RPG. 웨이브를 버티고 강화를 골라 진홍의 군주에 도전합니다.</p>
+      <div class="tags">
+        <span class="tag">Canvas 2D</span>
+        <span class="tag">액션</span>
+        <span class="tag">모바일 지원</span>
+      </div>
+      <a class="go" href="crimson-blade/">바로 실행 <span class="arrow">→</span></a>
+    </article>
+
   </main>
 
   <footer>
     Built with Pickle
-    <span class="sep">·</span>3 labs
+    <span class="sep">·</span>4 labs
     <span class="sep">·</span>GitHub Pages
   </footer>
 
