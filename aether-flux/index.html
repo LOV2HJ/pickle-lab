@@ -1565,6 +1565,22 @@ function onCancel(e){
   pointers.delete(e.pointerId);
 }
 
+/* extra iOS safety net: if a tap lands while the context is still suspended
+   (older Safari, very fast taps), resume on the following gesture events too */
+function nudgeAudio(){
+  var c = Audio.ctx;
+  if(!c || c.state === 'running' || !c.resume) return;
+  var pr = c.resume();
+  if(pr && pr.catch) pr.catch(function(){});
+  Audio.setGain(state.sound);
+}
+document.addEventListener('pointerup', nudgeAudio, { passive:true });
+document.addEventListener('touchend', nudgeAudio, { passive:true });
+document.addEventListener('click', nudgeAudio, { passive:true });
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) nudgeAudio();
+});
+
 canvas.addEventListener('pointerdown', onDown, { passive:false });
 canvas.addEventListener('pointermove', onMove, { passive:false });
 canvas.addEventListener('pointerup', onUp, { passive:true });
