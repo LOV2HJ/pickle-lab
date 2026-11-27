@@ -1905,7 +1905,7 @@ var perf = { n: 0, sum: 0, checks: 0 };
 function adapt(dt){
   if(state.time < 1.4) return;
   perf.n++; perf.sum += dt;
-  if(perf.n < 48) return;
+  if(perf.n < 24) return;
   var avg = (perf.sum / perf.n) * 1000;
   perf.n = 0; perf.sum = 0;
   if(avg > 27 && state.quality > 0 && perf.checks < 2 && !state.drew && state.time > 1.4){
