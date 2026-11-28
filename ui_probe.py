@@ -29,6 +29,7 @@ PAGES = {
     "resonance-sand": "resonance-sand/index.html",
     "city-racing": "city-racing/index.html",
     "crimson-blade": "crimson-blade/index.html",
+    "pastel-cake-shop": "pastel-cake-shop/index.html",
 }
 
 VIEWPORTS = [
