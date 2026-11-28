@@ -4480,7 +4480,7 @@ window.PuppyGame = (function () {
     if (s.mg.active) {
       beep('cancel');
       var r = game.quitGame();
-      if (r && r.message) say(r.message, 'idle');
+      if (r && r.message) say(r.message, 'idle', 2600, true);
       mode = 'main';
       game.setPanel('none');
       setAction('idle', 0);
@@ -4627,7 +4627,7 @@ window.PuppyGame = (function () {
     if (!r || r.ignored) return;
     beep(r.sound || 'ok');
     if (r.effect) fx(r.effect);
-    say(r.message, r.tone);
+    say(r.message, r.tone, 2600, true);
     if (r.hit) setAction('pet', 600);
     var s = game.getState();
     if (s && s.mg.phase === 'reveal') {
@@ -4642,13 +4642,13 @@ window.PuppyGame = (function () {
           if (fin && fin.ok) {
             beep('win');
             fx('confetti');
-            say(fin.message, 'love', 3400);
+            say(fin.message, 'love', 3400, true);
             if (fin.expGained) popExp(fin.expGained);
             setAction('pet', 1600);
           }
         } else {
           var nr = game.nextRound();
-          if (nr && nr.message) say(nr.message, 'play', 2400);
+          if (nr && nr.message) say(nr.message, 'play', 2400, true);
         }
       }, 980);
     }
