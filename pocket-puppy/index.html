@@ -632,6 +632,17 @@ body {
 .abtn#btnB { --b: var(--btn-b); }
 .abtn#btnC { --b: var(--btn-c); }
 
+/* 메뉴가 열려 있으면 '이걸 누르면 골라요' — B 버튼에 금색 테두리 */
+.device[data-mode="food"] #btnB,
+.device[data-mode="status"] #btnB {
+  box-shadow:
+    0 0 0 3px #ffcf5c,
+    0 clamp(4px, 1.4vw, 6px) 0 var(--btn-edge),
+    0 8px 12px rgba(150, 100, 110, .25),
+    inset 0 2px 3px rgba(255, 255, 255, .95),
+    inset 0 -3px 6px rgba(190, 140, 150, .25);
+}
+
 .abtn:active, .abtn.pressed {
   transform: translateY(4px);
   box-shadow:
@@ -694,6 +705,15 @@ body {
   color: var(--ink-soft);
   letter-spacing: -0.01em;
   text-align: center;
+  transition: color .15s ease;
+}
+
+/* 메뉴·상태·놀이 중에는 안내가 바뀌며 또렷해진다 */
+.keyhint[data-mode="food"],
+.keyhint[data-mode="status"],
+.keyhint[data-mode="game"] {
+  color: #a4632f;
+  font-weight: 800;
 }
 
 /* ══════════════ 모달 ══════════════ */
@@ -1059,9 +1079,9 @@ body {
         </div>
 
         <div class="pad" role="group" aria-label="기기 버튼">
-          <button type="button" class="abtn" id="btnA" data-key="A" aria-label="A 버튼. 아이콘 옮기기, 미니게임 왼쪽">A</button>
-          <button type="button" class="abtn" id="btnB" data-key="B" aria-label="B 버튼. 고르기, 미니게임 오른쪽">B</button>
-          <button type="button" class="abtn" id="btnC" data-key="C" aria-label="C 버튼. 뒤로, 취소">C</button>
+          <button type="button" class="abtn" id="btnA" data-key="A" aria-label="A 버튼. 아이콘 옮기기, 밥과 사탕 바꾸기, 상태 다음 장, 미니게임 왼쪽">A</button>
+          <button type="button" class="abtn" id="btnB" data-key="B" aria-label="B 버튼. 고르기와 확인, 밥 주기, 미니게임 오른쪽">B</button>
+          <button type="button" class="abtn" id="btnC" data-key="C" aria-label="C 버튼. 뒤로 가기, 취소">C</button>
         </div>
         <span class="brand" aria-hidden="true">POCKET&nbsp;PUPPY</span>
       </div>
@@ -1079,7 +1099,7 @@ body {
           <span class="sw sw-mint" aria-hidden="true"></span>민트
         </button>
       </div>
-      <p class="keyhint">A 아이콘 옮기기 · B 고르기 · C 뒤로</p>
+      <p class="keyhint" id="keyHint" data-mode="main">A 아이콘 옮기기 · B 고르기 · C 뒤로</p>
     </div>
   </section>
 </main>
@@ -1092,10 +1112,15 @@ body {
       <button type="button" class="close-btn" id="helpClose" aria-label="설명서 닫기">✕</button>
     </div>
     <div class="tips">
-      <div class="tip">
+      <div class="tip wide">
         <span class="tip-emoji" aria-hidden="true">🅰️🅱️🅲</span>
         <h3>세 개의 버튼</h3>
-        <p><b>A</b>는 아이콘 옆으로, <b>B</b>는 고르기,<br><b>C</b>는 뒤로 가기예요.</p>
+        <p><b>A</b>는 아이콘 옆으로(메뉴에서는 밥↔사탕), <b>B</b>는 고르기·확인, <b>C</b>는 뒤로 가기·그만두기예요.</p>
+      </div>
+      <div class="tip wide">
+        <span class="tip-emoji" aria-hidden="true">🍚🍬</span>
+        <h3>밥은 이렇게 줘요</h3>
+        <p>뼈다귀 아이콘을 누르면 밥·사탕 메뉴가 나와요. <b>A</b>로 밥↔사탕을 바꾸고 <b>B</b>를 누르면 주고, <b>C</b>는 그만두기예요. 메뉴에 보이는 <b>밥·사탕 그림을 손가락으로 콕</b> 눌러도 바로 줘요.</p>
       </div>
       <div class="tip">
         <span class="tip-emoji" aria-hidden="true">👆📺</span>
@@ -1266,6 +1291,7 @@ window.PuppyGame = (function () {
       poopTimer: 0,
       mg: idleGame(),
       foodSel: 0,
+      statusPage: 0,
       panel: 'none'
     };
   }
@@ -1718,6 +1744,7 @@ window.PuppyGame = (function () {
       cursor: s.cursor,
       panel: s.panel,
       foodSel: s.foodSel,
+      statusPage: s.statusPage || 0,
       mg: copy(s.mg),
       best: s.best,
       muted: s.muted,
@@ -1753,6 +1780,14 @@ window.PuppyGame = (function () {
   function setPanel(p) {
     if (!state) return;
     state.panel = p || 'none';
+    if (state.panel === 'status') state.statusPage = 0;
+    emit();
+  }
+
+  function setStatusPage(i) {
+    if (!state) return;
+    var n = Math.round(Number(i));
+    state.statusPage = clamp(isFinite(n) ? n : 0, 0, 2);
     emit();
   }
 
@@ -1778,7 +1813,7 @@ window.PuppyGame = (function () {
   /* ── 저장 / 복원 ──────────────────────────────────────── */
   var SAVE_FIELDS = ['v', 'breed', 'name', 'stage', 'exp', 'bornAt', 'eggAt', 'stats', 'tired', 'poop',
     'sick', 'light', 'asleep', 'weightBonus', 'lastTick', 'cursor', 'muted', 'skin', 'best',
-    'careCount', 'poopTimer', 'mg', 'foodSel', 'panel'];
+    'careCount', 'poopTimer', 'mg', 'foodSel', 'statusPage', 'panel'];
 
   function save() {
     if (!state) return false;
@@ -1852,6 +1887,7 @@ window.PuppyGame = (function () {
     moveCursor: moveCursor,
     setFoodSel: setFoodSel,
     setPanel: setPanel,
+    setStatusPage: setStatusPage,
     setSkin: setSkin,
     setMuted: setMuted,
     rename: rename,
@@ -2353,7 +2389,7 @@ window.PuppyGame = (function () {
 
     if (patch.selectedIcon != null) {
       var si = Math.round(num(patch.selectedIcon, s.selectedIcon));
-      s.selectedIcon = clamp(si, 0, 6);   // 7(attention)은 선택 불가
+      s.selectedIcon = clamp(si, -1, 6);   // -1 = 커서 숨김(메뉴·상태 화면), 7(attention)은 선택 불가
     }
     if (patch.attention != null) s.attention = !!patch.attention;
     if (patch.lightsOff != null) s.lightsOff = !!patch.lightsOff;
@@ -2761,7 +2797,7 @@ window.PuppyGame = (function () {
       var y = isBottom ? BAR_BOT_Y + 1 : 0;
       var art = ICON_ART[i];
 
-      var selected = (s.selectedIcon === i) && i <= 6;
+      var selected = (s.selectedIcon >= 0) && (s.selectedIcon === i) && i <= 6;
       var attn = (i === 7) && s.attention;
       var inverted = false;
 
@@ -3278,13 +3314,13 @@ window.PuppyGame = (function () {
     for (var i = 0; i < 2; i++) {
       var x = boxX[i], y = boxY;
       var on = (i === sel);
-      var blink = on && blinkOn(t, 1.8);
 
       if (on) {
+        // 선택된 칸: 진한 판 + 뒤집힌 아이콘 + 칸 아래 삼각형(깜박이지 않게 항상 보이게)
         pix.rect(x, y, boxW, boxH, 3);
         if (i === 0) drawMealIcon(pix, x + 6, y + 3, 0, 1);
         else drawSnackIcon(pix, x + 6, y + 3, 0, 1);
-        if (blink) pix.tri(x + 7, y + boxH + 1, x + 13, y + boxH + 1, x + 10, y + boxH + 3, 3);
+        pix.tri(x + 7, y + boxH + 1, x + 13, y + boxH + 1, x + 10, y + boxH + 3, 3);
       } else {
         pix.frame(x, y, boxW, boxH, 2);
         if (i === 0) drawMealIcon(pix, x + 6, y + 3, 3, 2);
@@ -3310,7 +3346,13 @@ window.PuppyGame = (function () {
   }
 
   function drawSnackIcon(pix, x, y, ink, mid) {
-    pix.blit(['.#...#.', '##...##', '.#####.', '##...##', '.#...#.'], x, y, ink, mid);
+    // 사탕(막대사탕) — 뼈다귀(밥 아이콘)와 헷갈리지 않게 동그란 사탕 + 막대
+    pix.ellipse(x + 2.5, y + 2, 2.6, 2.4, ink);
+    pix.set(x + 1, y + 1, mid);
+    pix.set(x + 2, y + 1, mid);
+    pix.set(x + 3, y + 4, ink);
+    pix.set(x + 3, y + 5, ink);
+    pix.set(x + 4, y + 6, ink);
   }
 
   /* ==================================================================
@@ -3987,6 +4029,16 @@ window.PuppyGame = (function () {
   var bubbleBusy = false;
   var petCool = 0;
 
+  var HINTS = {
+    main: 'A 아이콘 옮기기 · B 고르기 · C 뒤로',
+    food: 'A 밥↔사탕 바꾸기 · B 이걸 주기 · C 그만',
+    status: 'A 다음 장 보기 · B 닫기',
+    game: 'A 왼쪽 · B 오른쪽 · C 그만',
+    asleep: '자는 중이야 · 전등을 켜면 깨어나'
+  };
+
+  var STATUS_TITLES = ['밥·기분', '나이·몸무게', '훈육'];
+
   function $(id) { return document.getElementById(id); }
 
   function josa(word, withBatchim, withoutBatchim) {
@@ -4022,6 +4074,7 @@ window.PuppyGame = (function () {
     dom.renameInput = $('renameInput');
     dom.renameBtn = $('renameBtn');
     dom.skins = $('skins');
+    dom.keyHint = $('keyHint');
 
     dom.helpModal = $('helpModal');
     dom.levelModal = $('levelModal');
@@ -4239,9 +4292,27 @@ window.PuppyGame = (function () {
       if (snap.mg.active) mode = 'game';
       else if (mode === 'game') mode = 'main';
       dom.device.dataset.mode = mode;
+      syncHint();
     }
 
     pushArt(snap, snap.stage === 'egg' ? 'hatch' : currentAction);
+  }
+
+  function hintKey() {
+    var s = game && game.getState();
+    if (mode === 'food') return 'food';
+    if (mode === 'status') return 'status';
+    if (mode === 'game') return 'game';
+    if (s && s.asleep) return 'asleep';
+    return 'main';
+  }
+
+  function syncHint() {
+    if (!dom.keyHint) return;
+    var k = hintKey();
+    if (dom.keyHint.dataset.mode === k) return;
+    dom.keyHint.dataset.mode = k;
+    dom.keyHint.textContent = HINTS[k] || HINTS.main;
   }
 
   function realScreen(snap, act) {
@@ -4275,7 +4346,8 @@ window.PuppyGame = (function () {
         breed: snap.breed,
         stage: snap.stage,
         action: realAction(act),
-        selectedIcon: Math.min(snap.cursor, 6),
+        selectedIcon: (snap.panel === 'none' && !mg.active) ? Math.min(snap.cursor, 6) : -1,
+        statusPage: snap.statusPage || 0,
         attention: snap.needs.length > 0,
         lightsOff: snap.light === 'off',
         poopCount: snap.poop,
@@ -4374,28 +4446,28 @@ window.PuppyGame = (function () {
   }
 
   function pressA() {
-    beep('press');
     var s = game.getState();
     if (!s) return;
-    if (s.stage === 'egg') { say('알이 꼬물꼬물… 곧 부화해!', 'wait'); return; }
+    if (s.stage === 'egg') { beep('press'); say('알이 꼬물꼬물… 곧 부화해!', 'wait'); return; }
     if (s.mg.active) { answer('left'); return; }
     if (mode === 'food') {
-      game.setFoodSel(game.getState().foodSel ? 0 : 1);
+      game.setFoodSel(s.foodSel ? 0 : 1);
       beep('move');
-      say(game.getState().foodSel ? '사탕! 달콤한 거!' : '밥! 든든한 거!', 'idle', 1800);
+      say(game.getState().foodSel
+        ? '사탕! 달콤한 거 좋아. B를 누르면 줄게!'
+        : '밥! 든든한 거 좋아. B를 누르면 줄게!', 'idle', 2400);
       return;
     }
-    if (mode === 'status') return;
+    if (mode === 'status') { statusNext(); return; }
     var i = game.moveCursor(1);
     beep('move');
     say(ICONS[i].line, 'idle', 1600);
   }
 
   function pressB() {
-    beep('press');
     var s = game.getState();
     if (!s) return;
-    if (s.stage === 'egg') { say('조금만 기다려~ 뿅 하고 나올 거야!', 'wait'); return; }
+    if (s.stage === 'egg') { beep('press'); say('조금만 기다려~ 뿅 하고 나올 거야!', 'wait'); return; }
     if (s.mg.active) { answer('right'); return; }
     if (mode === 'food') { doFeed(); return; }
     if (mode === 'status') { closePanel(); return; }
@@ -4403,10 +4475,10 @@ window.PuppyGame = (function () {
   }
 
   function pressC() {
-    beep('cancel');
     var s = game.getState();
-    if (!s) return;
+    if (!s) { beep('cancel'); return; }
     if (s.mg.active) {
+      beep('cancel');
       var r = game.quitGame();
       if (r && r.message) say(r.message, 'idle');
       mode = 'main';
@@ -4414,14 +4486,21 @@ window.PuppyGame = (function () {
       setAction('idle', 0);
       return;
     }
+    if (mode === 'food') {
+      closePanel();
+      say('밥 주기를 그만뒀어. 다시 주려면 뼈다귀를 콕!', 'idle', 2600, true);
+      return;
+    }
     if (mode !== 'main') { closePanel(); return; }
-    say('B를 누르면 골라! C는 뒤로 가기야', 'idle', 1600);
+    beep('cancel');
+    say('B를 누르면 골라! C는 뒤로 가기야', 'idle', 2000);
   }
 
   function closePanel() {
     mode = 'main';
     game.setPanel('none');
     beep('cancel');
+    syncHint();
   }
 
   function selectIcon(i) {
@@ -4430,6 +4509,11 @@ window.PuppyGame = (function () {
     if (s.stage === 'egg') { say('알이 곧 부화해요! 조금만 기다려~', 'wait'); return; }
     if (s.mg.active) { say('놀이 중! A는 왼쪽, B는 오른쪽!', 'play'); return; }
     game.setCursor(i);
+    /* 열려 있던 메뉴는 먼저 닫는다 — 밥 메뉴가 남은 채 다른 동작이 겹치지 않게 */
+    if (mode !== 'main' || s.panel !== 'none') {
+      mode = 'main';
+      game.setPanel('none');
+    }
     beep('ok');
     switch (i) {
       case 0: openStatus(); break;
@@ -4447,10 +4531,29 @@ window.PuppyGame = (function () {
   function openStatus() {
     mode = 'status';
     game.setPanel('status');
+    game.setStatusPage(0);
+    say(statusText(0), 'idle', 4600, true);
+  }
+
+  function statusText(page) {
     var s = game.snapshot();
-    var needTxt = s.needs.length ? ' · 지금 ' + needWord(s.needs[0]) : '';
-    say('나이 ' + s.ageText + ' · ' + s.weightText + ' · 밥 ' + s.hearts.hunger + '/4 · 기분 ' + s.hearts.happy +
-      '/4 · 청결 ' + s.hearts.clean + '/4 · 훈육 ' + s.hearts.disc + '/4' + needTxt, 'idle', 5200, true);
+    if (page === 1) {
+      return STATUS_TITLES[1] + ' — 나이 ' + s.ageText + ' · 몸무게 ' + s.weightText +
+        ' (A를 누르면 다음 장)';
+    }
+    if (page === 2) {
+      return STATUS_TITLES[2] + ' — 훈육 ' + s.hearts.disc + '/4 · ' +
+        (s.needs.length ? '지금 ' + needWord(s.needs[0]) : '아주 착해!') + ' (A를 누르면 처음으로)';
+    }
+    return STATUS_TITLES[0] + ' — 밥 ' + s.hearts.hunger + '/4 · 기분 ' + s.hearts.happy +
+      '/4 · 청결 ' + s.hearts.clean + '/4 (A를 누르면 다음 장)';
+  }
+
+  function statusNext() {
+    var p = ((game.getState().statusPage || 0) + 1) % 3;
+    game.setStatusPage(p);
+    beep('move');
+    say(statusText(p), 'idle', 4200, true);
   }
 
   function needWord(k) {
@@ -4458,10 +4561,15 @@ window.PuppyGame = (function () {
   }
 
   function openFood() {
+    var s = game.snapshot();
+    if (s.asleep) {
+      say('자는 중이야~ 불을 켜면 밥 줄 수 있어!', 'sleep', 2600, true);
+      return;
+    }
     mode = 'food';
     game.setPanel('food');
     game.setFoodSel(0);
-    say('뭐 먹을까? A로 고르고, B로 줄래?', 'idle', 2600, true);
+    say('뭐 먹을까? A는 밥↔사탕, B는 주기야!', 'idle', 2600, true);
   }
 
   function doFeed() {
@@ -4470,22 +4578,22 @@ window.PuppyGame = (function () {
     var r = game.feed(kind);
     mode = 'main';
     game.setPanel('none');
-    handleResult(r);
+    handleResult(r, true);
   }
 
   function doLight() {
     var r = game.toggleLight();
-    handleResult(r);
+    handleResult(r, true);
   }
 
   function doCure() {
     var r = game.cure();
-    handleResult(r);
+    handleResult(r, true);
   }
 
   function doClean() {
     var r = game.clean();
-    handleResult(r);
+    handleResult(r, true);
   }
 
   function doPet() {
@@ -4493,7 +4601,7 @@ window.PuppyGame = (function () {
     if (t - petCool < 450) return;
     petCool = t;
     var r = game.pet();
-    handleResult(r);
+    handleResult(r, true);
     if (r && r.ok) dom.device.classList.add('petting');
     setTimeout(function () { dom.device.classList.remove('petting'); }, 300);
   }
@@ -4508,9 +4616,9 @@ window.PuppyGame = (function () {
     if (r && r.ok) {
       mode = 'game';
       game.setPanel('none');
-      handleResult(r);
+      handleResult(r, true);
     } else {
-      handleResult(r);
+      handleResult(r, true);
     }
   }
 
@@ -4677,7 +4785,7 @@ window.PuppyGame = (function () {
     dom.btnB.addEventListener('click', function () { bump(dom.btnB); pressB(); });
     dom.btnC.addEventListener('click', function () { bump(dom.btnC); pressC(); });
 
-    /* LCD 직접 터치 — 아이콘 콕 / 강아지 쓰다듬기 */
+    /* LCD 직접 터치 — 아이콘 콕 / 밥·사탕 콕 / 강아지 쓰다듬기 */
     dom.canvas.addEventListener('pointerdown', function (e) {
       if (e.cancelable) e.preventDefault();
       unlockAudio();
@@ -4685,9 +4793,13 @@ window.PuppyGame = (function () {
       if (idx >= 0) {
         game.setCursor(idx);
         selectIcon(idx);
-      } else {
-        doPet();
+        return;
       }
+      if (mode === 'food') {
+        var box = feedBoxAt(e.clientX, e.clientY);
+        if (box >= 0) { game.setFoodSel(box); doFeed(); return; }
+      }
+      doPet();
     });
     dom.canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -4796,23 +4908,57 @@ window.PuppyGame = (function () {
   }
 
   /* 아이콘 좌표 — mock/실제 모듈 공통 */
+  function virtualPoint(clientX, clientY) {
+    var r = dom.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    if (ART_REAL && art && art.getStats) {
+      var st = art.getStats();
+      if (!st || !st.scale) return null;
+      var bx = (clientX - r.left) * dom.canvas.width / r.width;
+      var by = (clientY - r.top) * dom.canvas.height / r.height;
+      return { x: (bx - st.originX) / st.scale, y: (by - st.originY) / st.scale };
+    }
+    return {
+      x: (clientX - r.left) / r.width * 64,
+      y: (clientY - r.top) / r.height * 48
+    };
+  }
+
   function iconIndexAt(clientX, clientY) {
     var idx = art.hitTestIcon(clientX, clientY);
     if (idx >= 0 && idx <= 7) return idx;
     /* 실제 모듈은 7번(호출) 아이콘을 -1 로 돌려준다 → 직접 계산 */
+    if (!ART_REAL) return idx;
+    var v = virtualPoint(clientX, clientY);
+    if (!v) return -1;
+    if (v.x >= 0 && v.x < 64 && v.y >= 40 && v.y < 48) return 4 + Math.min(3, Math.floor(v.x / 16));
+    return -1;
+  }
+
+  /* 밥 메뉴의 두 칸 — 손가락으로 직접 고를 수 있게 (좌:밥, 우:사탕) */
+  function feedBoxAt(clientX, clientY) {
+    var v = virtualPoint(clientX, clientY);
+    if (!v) return -1;
+    var yLo = ART_REAL ? 7 : 9;
+    var yHi = ART_REAL ? 23 : 38;
+    if (v.y < yLo || v.y > yHi) return -1;
+    if (v.x >= 3 && v.x <= 31) return 0;
+    if (v.x >= 33 && v.x <= 61) return 1;
+    return -1;
+  }
+
+  /* 메뉴 칸의 화면 좌표 (검증·디버그용) */
+  function feedPoint(i) {
+    var vx = i ? 47 : 17;
+    var vy = ART_REAL ? 14.5 : 23;
     var r = dom.canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return -1;
     if (ART_REAL && art.getStats) {
       var st = art.getStats();
-      if (!st.scale) return -1;
-      var bx = (clientX - r.left) * dom.canvas.width / r.width;
-      var by = (clientY - r.top) * dom.canvas.height / r.height;
-      var vx = Math.floor((bx - st.originX) / st.scale);
-      var vy = Math.floor((by - st.originY) / st.scale);
-      if (vx >= 0 && vx < 64 && vy >= 40 && vy < 48) return 4 + Math.min(3, Math.floor(vx / 16));
-      return -1;
+      var bx = st.originX + vx * st.scale;
+      var by = st.originY + vy * st.scale;
+      return { x: bx * r.width / dom.canvas.width, y: by * r.height / dom.canvas.height };
     }
-    return idx;
+    return { x: r.width * vx / 64, y: r.height * vy / 48 };
   }
 
   function iconPoint(i) {
@@ -4901,6 +5047,14 @@ window.PuppyGame = (function () {
       });
     },
     iconPoint: iconPoint,
+    feedPoint: feedPoint,
+    feedBoxAt: function (x, y) { return feedBoxAt(x, y); },
+    tapFeed: function (i) {
+      if (mode !== 'food') return false;
+      game.setFoodSel(i);
+      doFeed();
+      return true;
+    },
     artKind: function () { return ART_REAL ? 'real' : 'mock'; },
     soundInfo: function () {
       if (!sound) return { unlocked: false, state: 'none', muted: false };
