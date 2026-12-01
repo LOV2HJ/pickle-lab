@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pickle Lab 7개 페이지 최종 검증.
+"""Pickle Lab 8개 페이지 최종 검증.
 
-  1) 런처: 카드 7장·링크 7개·반응형 열 수(1/2/3)
+  1) 런처: 카드 8장·링크 8개·반응형 열 수(1/2/3)
   2~7) 각 앱: 콘솔/페이지 에러 0, 첫 제스처 후 AudioContext 'running',
        ? 설명서 열기/닫기, 가로 오버플로 없음, 44px 미만 터치 타깃 없음
 """
@@ -117,11 +117,11 @@ def run_launcher(browser):
         tag = "launcher/" + name
         cards = page.eval_on_selector_all(".card", "els => els.length")
         hrefs = page.eval_on_selector_all(".card .go", "els => els.map(e => e.getAttribute('href'))")
-        chk(tag + ": 카드 7장", cards == 7, cards)
-        chk(tag + ": 링크 7개", hrefs == ["chronoquant/", "resonance-sand/", "city-racing/", "crimson-blade/",
-                                       "aether-flux/", "neon-bastion/", "pastel-cake-shop/"], hrefs)
-        chk(tag + ": 푸터 7 labs", page.eval_on_selector("footer", "e => e.textContent.includes('7 labs')"))
-        chk(tag + ": 헤더 설명 7종", page.eval_on_selector(".lede", "e => e.textContent.includes('실험 7종')"))
+        chk(tag + ": 카드 8장", cards == 8, cards)
+        chk(tag + ": 링크 8개", hrefs == ["chronoquant/", "resonance-sand/", "city-racing/", "crimson-blade/",
+                                       "aether-flux/", "neon-bastion/", "pastel-cake-shop/", "pocket-puppy/"], hrefs)
+        chk(tag + ": 푸터 8 labs", page.eval_on_selector("footer", "e => e.textContent.includes('8 labs')"))
+        chk(tag + ": 헤더 설명 8종", page.eval_on_selector(".lede", "e => e.textContent.includes('실험 8종')"))
         cols = page.evaluate("getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length")
         want = 1 if w < 600 else (2 if w < 900 else 3)
         chk(tag + ": 열 수 %d" % want, cols == want, cols)
