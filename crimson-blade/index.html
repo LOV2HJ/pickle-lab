@@ -1818,26 +1818,35 @@ function drawFxTimeline() {
       ctx.rotate(f.ang + spin);
       ctx.scale(sc, sc);
       const r = f.r;
-      ctx.lineCap = 'round';
-      /* 각도 방향으로 알파·두께가 흐르는 초승달 검기 */
-      const N = 14;
+      const half = f.w * wm * 0.5;
       const a0 = -f.arc / 2, a1 = f.arc / 2;
-      for (let i = 0; i < N; i++) {
-        const u0 = i / N, u1 = (i + 1) / N;
-        const k = Math.sin(PI * (u0 + u1) / 2);
-        ctx.globalAlpha = a * (0.25 + 0.75 * k) * k;
-        ctx.strokeStyle = f.color;
-        ctx.lineWidth = f.w * wm * (0.35 + 0.75 * k);
-        const pad = (a1 - a0) / N * 0.85;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, a0 + (a1 - a0) * u0 - pad, a0 + (a1 - a0) * u1 + pad);
-        ctx.stroke();
+      const N = 26;
+      /* 초승달 검기 — 양끝이 뾰족하게 테이퍼지는 띠 */
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, a = a0 + (a1 - a0) * t;
+        const rr = r + half * Math.sin(PI * t);
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
       }
-      /* 흰 심 */
-      ctx.globalAlpha = a * 0.5;
+      for (let i = N; i >= 0; i--) {
+        const t = i / N, a = a0 + (a1 - a0) * t;
+        const rr = r - half * Math.sin(PI * t);
+        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      const g = ctx.createRadialGradient(0, 0, Math.max(0, r - half), 0, 0, r + half);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.45, f.color);
+      g.addColorStop(1, 'rgba(255,255,255,.95)');
+      ctx.fillStyle = g;
+      ctx.fill();
+      /* 코어 라인 */
+      ctx.globalAlpha = a * 0.55;
       ctx.strokeStyle = '#fff';
-      ctx.lineWidth = f.w * wm * 0.22;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.985, a0 * 0.72, a1 * 0.72); ctx.stroke();
+      ctx.lineWidth = Math.max(1, half * 0.24);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, r, a0 * 0.96, a1 * 0.96); ctx.stroke();
     } else if (f.kind === 'shock') {
       ctx.scale(sc, sc);
       ctx.strokeStyle = f.color;
@@ -1947,7 +1956,7 @@ function drawSpineDebug() {
   ctx.translate(player.x, player.y + heroVis.groundY);
   if (heroVis.lean) ctx.rotate(heroVis.lean);
   ctx.scale(heroVis.mirror ? -1 : 1, 1);
-  heroSk.drawBones({ labels: BONES.labels && zo > 0.9, zoom: zo });
+  heroSk.drawBones({ labels: BONES.labels && zo > 2.0, zoom: zo });
   ctx.restore();
   drawClipTag(player.x, player.y + heroVis.groundY - 74 * (1 + (zo - 1) * 0.1),
     'HERO ' + heroSk.clipName, 't=' + heroSk.time.toFixed(2));
